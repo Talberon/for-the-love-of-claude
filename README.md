@@ -1,0 +1,18 @@
+# For the love of Claude
+
+This repo contains a `CLAUDE.md` and various skills that I implore you install and make use of to make our lives as code reviewers and maintainers less painful.
+
+I often jump between codebases that I'm less familiar with due to the nature of my job where I move from project-to-project and need to contribute to (and ideally _improve_) client codebases. With AI agents being so ubiquitous and writing _way too much code_ to pore over manually, these skills help me de-slopify (to an extent) the generated text that has been oozing into every surface of modern business documentation and code. I hope this helps you too.
+
+## Skills
+
+Below is a summary of the skills in this repo, in roughly the order in which I use them from most-to-least:
+
+| Skill | What it does |
+| --- | --- |
+| [`tidy-prose`](skills/tidy-prose/SKILL.md) | Tightens comments, docs, commit messages and other text a person reads. |
+| [`replay`](skills/replay/SKILL.md) | Checks a finished branch's commits and suggests how to split them into one commit, or one PR, per concept. |
+| [`tutorial`](skills/tutorial/SKILL.md) | Builds a study page with a short article, a step-through diagram and a 10-question quiz on a subject you name. |
+| [`polish-pass`](skills/polish-pass/SKILL.md) | Cleans up a branch's changes before review, in chunks the developer commits themselves. |
+| [`breakdown`](skills/breakdown/SKILL.md) | Splits one long Markdown document into a folder of short pages with a README and a glossary. |
+| [`branch-summary`](skills/branch-summary/SKILL.md) | Writes a five-minute HTML overview of what a branch changes compared with its base branch. |

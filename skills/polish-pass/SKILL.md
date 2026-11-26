@@ -52,15 +52,7 @@ These are design questions, so report them rather than fixing them. For each one
 
 ### Prose is quick to read
 
-This applies to text a person reads: comments, docs, READMEs, log and error messages.
-
-- Keep each section short enough to understand at once. A whole document should take five minutes or less to read. Cut it or split it rather than compress it.
-- Don't overexplain. Delete sentences that restate the heading or the code.
-- Avoid claudeisms: "robust", "seamless", "leverage", "ensure", "comprehensive", "it's worth noting", "not just X but Y", em-dash asides, and lists of three adjectives.
-- Avoid jargon the reader may not know. Use the repo glossary's term where one exists.
-- Give every clause a subject. "Returns early when empty." becomes "The function returns early when the list is empty."
-- Spell conditions out. A noun phrase can hide a condition: "pass the fallback track" really means "pass the default track if the user picked none". Write the condition.
-- Name the thing again rather than referring back to it. Replace "the former", "the latter", "this", "it", "do so" and "the same" with the noun whenever the reader would have to look back to resolve them.
+Apply the `tidy-prose` skill's rules to the text a person reads on the changed lines: comments, docs, READMEs, and log and error messages. Load the `tidy-prose` skill rather than working from memory, because its rules can change.
 
 ## 3. Fix one chunk at a time
 

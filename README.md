@@ -12,6 +12,7 @@ Below is a summary of the skills in this repo, in roughly the order in which I u
 | --- | --- |
 | [`tidy-prose`](skills/tidy-prose/SKILL.md) | Tightens comments, docs, commit messages and other text a person reads. |
 | [`tidy-docs`](skills/tidy-docs/SKILL.md) | Makes documentation describe the current state in the reader's terms: no history, no exceptions to rules stated elsewhere, no new names for existing ideas and no implementation details the reader doesn't need. |
+| [`tidy-comments`](skills/tidy-comments/SKILL.md) | Makes code comments state the contract: idiomatic doc comments on public code, no comments on private helpers unless they do something surprising, no restated logic and no examples a refactor would make stale. |
 | [`replay`](skills/replay/SKILL.md) | Checks a finished branch's commits and suggests how to split them into one commit, or one PR, per concept. |
 | [`tutorial`](skills/tutorial/SKILL.md) | Builds a study page with a short article, a step-through diagram and a 10-question quiz on a subject you name. |
 | [`tidy-page`](skills/tidy-page/SKILL.md) | Restyles an existing HTML page or artifact to match the tutorial pages, with tidier wording, bullet lists and glossary tooltips. |

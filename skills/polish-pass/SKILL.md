@@ -12,7 +12,7 @@ Clean up what the current branch changed, in reviewable chunks, so the developer
 These hold for the whole pass, because the developer reviews and commits every change by hand.
 
 - **Never commit, stage, rebase or push.** The developer makes every commit. Leave the index alone.
-- **Pause after each chunk.** A chunk is a set of edits that one commit message can describe, such as "drop historical comments in the player module". After each chunk, stop and list the files it touched so the developer can stage those exact paths. Wait for them to say continue. Pause even when the pass is unfinished.
+- **Pause after each chunk.** A chunk is a set of edits that one commit message can describe, such as "drop historical comments in the checkout module". After each chunk, stop and list the files it touched so the developer can stage those exact paths. Wait for them to say continue. Pause even when the pass is unfinished.
 - **Prefix every comment you write with `REPLACEME:`.** This covers new comments and comments you reword. The developer decides the final wording. Deleting a comment needs no marker.
 - **Follow the repo's own rules first.** Read `AGENTS.md` or `CLAUDE.md` and any glossary it points to before editing. Where those rules are stricter or more specific than this skill, they win.
 
@@ -38,13 +38,13 @@ Read every changed hunk and note each problem below. Group the findings into chu
 
 A comment, TSDoc included, says what the code promises its caller: inputs, outputs, invariants, and why a decision that looks odd is correct. It does not walk through how the code does the work, because the code already says that and the comment will rot when the code changes.
 
-- Delete or rewrite comments that narrate steps ("loop over the tracks and pick the first enabled one").
+- Delete or rewrite comments that narrate steps ("loop over the items and pick the first one in stock").
 - Delete comments that describe past behaviour or the change itself: "now", "no longer", "previously", "used to", "changed to", "instead of the old X", "fixed". Code states only the current truth. A comment about history misleads the next reader, so deleting it beats rewording it.
 - Keep `TODO` comments that point at a future improvement.
 
 ### Special-case logic needs a justification
 
-Look for a function the branch added that nearly repeats an existing one, especially one with a synonym name (`getTrack` beside `fetchTrack`, `isReady` beside `isLoaded`). Search the codebase for the existing function before you call it a duplicate.
+Look for a function the branch added that nearly repeats an existing one, especially one with a synonym name (`getOrder` beside `fetchOrder`, `isReady` beside `isLoaded`). Search the codebase for the existing function before you call it a duplicate.
 
 Also look for branches that handle one value specially (`if (id === 'home')`) where a general rule could cover it.
 
@@ -52,7 +52,7 @@ These are design questions, so report them rather than fixing them. For each one
 
 ### Prose is quick to read
 
-Apply the `tidy-prose` skill's rules to the text a person reads on the changed lines: comments, docs, READMEs, and log and error messages. Load the `tidy-prose` skill rather than working from memory, because its rules can change.
+Apply the `tidy-prose` skill's rules to the text a person reads on the changed lines: comments, docs, READMEs, test names, and log and error messages. Load the `tidy-prose` skill rather than working from memory, because its rules can change.
 
 ## 3. Fix one chunk at a time
 

@@ -1,0 +1,30 @@
+<!-- Markup patterns from a study page that follows every house-style rule.
+     The example subject is an online checkout. Concept names are examples. -->
+
+<!-- Opening summary with the concept key. The key's pills are wired by terms.js. -->
+  <div class="brief">
+    <h2>In brief</h2>
+    <p class="gl">The gateway checks each checkout request and puts the order on a queue. A worker takes the order from the queue, charges the payment and writes the charge to the ledger. Once the ledger records the charge, the customer gets a receipt. A retried request carries the same idempotency key, so the worker never charges twice.</p>
+    <p style="margin-bottom:8px">The page follows six concepts, each with its own colour:</p>
+    <ul class="key">
+      <li><span class="pill" data-c="gw" data-k="Gateway">Gateway</span> receives every checkout request and checks the caller.</li>
+      <li><span class="pill" data-c="order" data-k="Order">Order</span> is one customer purchase, the object every step acts on.</li>
+      <li><span class="pill" data-c="queue" data-k="Queue">Queue</span> holds orders until a worker is free.</li>
+      <li><span class="pill" data-c="worker" data-k="Worker">Worker</span> charges the payment for one order at a time.</li>
+      <li><span class="pill" data-c="ledger" data-k="Ledger">Ledger</span> records every charge and refund, and is never edited.</li>
+      <li><span class="pill" data-c="receipt" data-k="Receipt">Receipt</span> confirms the charge to the customer.</li>
+    </ul>
+  </div>
+
+<!-- A section heading, its row of concept pills, and body text to mark.
+     terms.js fills .prow from data-row and marks terms inside .gl. -->
+  <h2 id="s-accept">The gateway accepts the order</h2>
+  <div class="prow" data-row="Gateway,Order,Queue"></div>
+  <p class="steps-link"><a href="#diagram" data-go="0,0">Diagram steps 1–3</a></p>
+  <div class="gl">
+  <p>…body text…</p>
+  </div>
+
+<!-- Tooltip container and the hidden definitions aria-describedby points at. -->
+<div id="tip" role="tooltip" hidden></div>
+<div id="gldefs" hidden></div>

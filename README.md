@@ -11,8 +11,10 @@ Below is a summary of the skills in this repo, in roughly the order in which I u
 | Skill | What it does |
 | --- | --- |
 | [`tidy-prose`](skills/tidy-prose/SKILL.md) | Tightens comments, docs, commit messages and other text a person reads. |
+| [`tidy-docs`](skills/tidy-docs/SKILL.md) | Makes documentation describe the current state in the reader's terms: no history, no exceptions to rules stated elsewhere, no new names for existing ideas and no implementation details the reader doesn't need. |
 | [`replay`](skills/replay/SKILL.md) | Checks a finished branch's commits and suggests how to split them into one commit, or one PR, per concept. |
 | [`tutorial`](skills/tutorial/SKILL.md) | Builds a study page with a short article, a step-through diagram and a 10-question quiz on a subject you name. |
+| [`tidy-page`](skills/tidy-page/SKILL.md) | Restyles an existing HTML page or artifact to match the tutorial pages, with tidier wording, bullet lists and glossary tooltips. |
 | [`polish-pass`](skills/polish-pass/SKILL.md) | Cleans up a branch's changes before review, in chunks the developer commits themselves. |
 | [`breakdown`](skills/breakdown/SKILL.md) | Splits one long Markdown document into a folder of short pages with a README and a glossary. |
 | [`branch-summary`](skills/branch-summary/SKILL.md) | Writes a five-minute HTML overview of what a branch changes compared with its base branch. |

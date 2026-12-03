@@ -69,12 +69,12 @@ Leave code blocks, field names, config keys, identifiers and quoted examples exa
 - Start with an H1 "Glossary", then the "Part of the …" line, then one sentence saying that each term's first use in the other documents links to the term's entry here.
 - Give each term its own `##` heading, in alphabetical order, with the definition as a paragraph under the heading. Don't use a table: table rows have no anchors to link to.
 - Include only terms that appear in the documents. Pick technical terms, domain terms and abbreviations a new reader may not know. Leave out everyday words and the document's own object names when a section already defines them.
-- Write each definition in one or two sentences to tidy-prose. An abbreviation's definition starts with the expanded name, as in "Policy Decision Point. The service that …"
+- Write each definition in one or two sentences to tidy-prose. An abbreviation's definition starts with the expanded name, as in "Transport Layer Security. The protocol that …"
 - Capitalize the first letter of each heading, and keep the original case of abbreviations.
 
 ### Linking terms
 
-- In each file other than `GLOSSARY.md`, link the **first** use of each glossary term to its entry: `[PDP](GLOSSARY.md#pdp)`. In `README.md` the link is the same.
+- In each file other than `GLOSSARY.md`, link the **first** use of each glossary term to its entry: `[TLS](GLOSSARY.md#tls)`. In `README.md` the link is the same.
 - Build anchors with GitHub's slug rules: lowercase, drop punctuation other than hyphens, and replace spaces with hyphens. "SPIFFE ID" becomes `#spiffe-id`. GitHub and the VS Code preview both use these slugs. Obsidian matches heading text instead, so links to multi-word headings open the glossary at the top there.
 - Don't add link titles (`"…"` hover text). A definition belongs in one place, and copies of it in link titles go stale and clutter the source.
 - Don't link inside headings, code spans, code blocks, existing links, or the "Part of …" line.

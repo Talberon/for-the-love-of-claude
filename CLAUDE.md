@@ -1,9 +1,40 @@
 # Agent Instructions
 
-## Workflow and Skills
+This repo holds the source of Claude Code skills, one folder per skill under `skills/`. Each folder holds a `SKILL.md` and sometimes an `examples/` folder.
 
-Always run `/tidy-prose` on any human-facing text that is created by this agent, including, but not limited to, documentation, READMEs, code comments, html artifacts, etc.
+## Install the skills
 
-Suggest the `/polish-pass` and `/replay` skills to the user if a significant amount of work has been completed and the user is ready to open a Pull Request.
+Claude Code loads skills from `~/.claude/skills/`, and the skills refer to each other by paths under that folder. Each skill in this repo must be symlinked there.
 
-When the user wants to learn about a subject in a codebase, suggest the `/tutorial` skill.
+At the start of a session, and after adding a skill, link every skill that isn't linked yet:
+
+```sh
+for dir in skills/*/; do
+  name=$(basename "$dir")
+  [ -e ~/.claude/skills/"$name" ] || ln -s "$PWD/skills/$name" ~/.claude/skills/"$name"
+done
+```
+
+If `~/.claude/skills/<name>` exists but isn't a symlink to this repo, leave it alone and tell the user.
+
+## Add or change a skill
+
+- Put a new skill in `skills/<name>/SKILL.md`, with `name` and `description` in its frontmatter.
+- Add a row for the new skill to the table in `README.md`.
+- Link the new skill into `~/.claude/skills/`.
+- When a skill uses another skill's rules, load that skill rather than copy its rules.
+- Run `/amnesia` and `/tidy-prose` on every skill file you write.
+
+## How the skills fit together
+
+- `tidy-page` owns the house style for HTML pages. `tutorial` and `to-tasklist` paste its files from `examples/`, and `branch-summary` follows its diagram rules.
+
+## When to use a skill
+
+- Run `/tidy-prose` on any human-facing text you write, such as docs, READMEs, code comments and HTML artifacts.
+- Run `/amnesia` on any text another agent or a new reader will load, such as `CLAUDE.md`, skills, prompts and handoffs.
+- When the user wants to learn about a subject in a codebase, suggest `/tutorial`.
+- When the user wants to plan the work for a Jira ticket, suggest `/to-tasklist`.
+- Once a significant amount of work is done and the user is ready to open a pull request, suggest `/tidy-branch`, `/polish-pass` and `/replay`.
+- When the user wants an overview of a branch to share, suggest `/branch-summary`.
+- When the user wants to split a long Markdown document into shorter pages, suggest `/breakdown`.

@@ -7,14 +7,13 @@ description: Tidy documentation so it describes the current state of the subject
 
 Rewrite documentation so a reader learns what is true about its subject today, in words the reader already knows. The docs in scope are whatever the user names. If they name nothing, they are the docs the current branch added or changed relative to `main`. Leave the rest of each file alone.
 
-Documentation here means READMEs, guides, files under `docs/`, design and architecture docs, HTML doc pages and doc comments. A changelog, release note or decision record exists to record what happened, so the rule about the current state doesn't apply to it. The other rules do.
+Documentation here means READMEs, guides, files under `docs/`, design and architecture docs, HTML doc pages and doc comments. The `amnesia` rules don't apply to a changelog, release note or decision record, because each one exists to record what happened. The other rules do.
 
-Load the `tidy-prose` skill and apply its rules, rather than working from memory, because its rules can change. Where a rule below is more specific than a `tidy-prose` rule, the rule below wins. Where the repo's `AGENTS.md`, `CLAUDE.md` or glossary sets a stricter rule, the repo's rule wins.
+Load the `tidy-prose` and `amnesia` skills and apply their rules, rather than working from memory, because their rules can change. The scope sections of those skills don't apply here: this skill sets the scope. Where a rule below is more specific than a `tidy-prose` or `amnesia` rule, the rule below wins. Where the repo's `AGENTS.md`, `CLAUDE.md` or glossary sets a stricter rule, the repo's rule wins.
 
 ## Describe the current state
 
-- Write in the present tense about what exists now. "The command fetches the latest version" describes the current state. "The command now fetches the latest version" describes a change.
-- Delete words that describe history or the change itself: "now", "no longer", "previously", "used to", "was changed to", "new", "recently", "instead of the old X". The diff and the commit message hold the history, so the doc doesn't need it.
+- Describe what is true now and leave out history, following the `amnesia` rules.
 - Put planned work only under a heading that says it is planned, such as "Not built yet". Don't mix a plan into a description of what exists.
 - Check each claim against the code or config it describes. If a claim is no longer true, fix the claim. If you can't tell whether a claim is true, report it rather than guess.
 

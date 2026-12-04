@@ -1,6 +1,9 @@
 ---
 name: tutorial
-description: Build a study page for a subject the user names. One private HTML artifact holds a five-minute article, an interactive step-through diagram and a 10-question multiple-choice quiz, all written to the user's tidy-prose rules. Use when the user runs /tutorial, or asks to learn, study or be taught a subject, or wants an explainer with a diagram and a quiz, such as "teach me how X works" or "help me understand the flow of Y". Not for summarizing a branch (use branch-summary) or for one-off questions answered in chat.
+description: Build a study page for a subject the user names. One private HTML artifact holds a five-minute article, an interactive step-through diagram and a 10-question multiple-choice quiz, all written to the user's tidy-prose rules. Use when the user runs /tutorial, or asks to learn, study or be taught a subject, or wants an explainer with a diagram and a quiz, such as "teach me how X works" or "help me understand the flow of Y". Not for summarizing a branch (use branch-summary) or for one-off questions answered in chat. The skill runs in a subagent that can't see the conversation, so pass the subject, the worked example and anything the page must reflect, such as uncommitted changes, in the argument.
+context: fork
+agent: general-purpose
+background: false
 ---
 
 # Tutorial
@@ -15,8 +18,8 @@ The subject is the skill's argument. A subject can be code in the current worksp
 
 ## 1. Pin down the subject
 
-- If the user gave no subject, ask for one and stop.
-- If the subject is too broad for five minutes ("Kubernetes"), pick the one mechanism the user most likely means, say which one you picked in a single line, and go ahead. Ask only if two readings are equally likely and would produce different pages.
+- If the argument names no subject, stop and report that the page needs one.
+- If the subject is too broad for five minutes ("Kubernetes"), pick the one mechanism the user most likely means, go ahead, and name the mechanism you picked in the report.
 - If the user named a concrete example (a function, a permission, a request), build the whole page around that example. A worked example teaches better than a general description.
 
 ## 2. Research from sources, not memory

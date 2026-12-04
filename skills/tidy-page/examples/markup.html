@@ -1,7 +1,7 @@
 <!-- Markup patterns from a study page that follows every house-style rule.
      The example subject is an online checkout. Concept names are examples. -->
 
-<!-- Opening summary with the concept key. The key's pills are wired by terms.js. -->
+<!-- Opening summary with the concept key. renderPillRows() in terms.js wires the key's pills. -->
   <div class="brief">
     <h2>In brief</h2>
     <p class="gl">The gateway checks each checkout request and puts the order on a queue. A worker takes the order from the queue, charges the payment and writes the charge to the ledger. Once the ledger records the charge, the customer gets a receipt. A retried request carries the same idempotency key, so the worker never charges twice.</p>
@@ -17,7 +17,7 @@
   </div>
 
 <!-- A section heading, its row of concept pills, and body text to mark.
-     terms.js fills .prow from data-row and marks terms inside .gl. -->
+     renderPillRows() fills .prow from data-row, and markTerms() marks terms inside .gl. -->
   <h2 id="s-accept">The gateway accepts the order</h2>
   <div class="prow" data-row="Gateway,Order,Queue"></div>
   <p class="steps-link"><a href="#diagram" data-go="0,0">Diagram steps 1–3</a></p>
@@ -28,3 +28,22 @@
 <!-- Tooltip container and the hidden definitions aria-describedby points at. -->
 <div id="tip" role="tooltip" hidden></div>
 <div id="gldefs" hidden></div>
+
+<!-- The page's glossary, then terms.js pasted unchanged, then the calls that mark the page. -->
+<script>
+const GLOSS = [
+  ['Gateway', '\\b[Gg]ateway\\b', 'The service that receives every checkout request and checks the caller before passing the request on.', 'gw'],
+  ['Order', '\\b[Oo]rders?\\b', 'One customer purchase, with its items, prices and payment details.', 'order'],
+  ['Queue', '\\b[Qq]ueues?\\b', 'A durable list of orders waiting to be processed, so a slow step never blocks the customer.', 'queue'],
+  ['Worker', '\\b[Ww]orkers?\\b', 'A process that takes one order from the queue at a time and charges the payment.', 'worker'],
+  ['Ledger', '\\b[Ll]edger\\b', 'The append-only record of every charge and refund. Nothing in the ledger is ever edited.', 'ledger'],
+  ['Receipt', '\\b[Rr]eceipts?\\b', 'The confirmation the customer gets once the ledger records the charge.', 'receipt'],
+  ['idempotency key', '\\bidempotency keys?\\b', 'A value sent with a request so that a retried request has the same effect as the first one.'],
+];
+
+/* PASTE: ~/.claude/skills/tidy-page/examples/terms.js, unchanged */
+
+renderPillRows();
+document.querySelectorAll('#article .gl').forEach(markTerms);
+titleSvgLabels(document.querySelector('#diagram svg'));
+</script>

@@ -62,7 +62,7 @@ Follow the rules in the user's `tidy-prose` skill (`~/.claude/skills/tidy-prose/
 
 ### Diagrams
 
-Add a diagram only when a structure is easier to see than to read. Typical examples are how new code connects to old code, a request flow, or a before/after layout. One diagram is usually enough, and zero is fine. Build it from theme-aware HTML/CSS boxes or inline SVG, label the real component names, and add a short legend if colours carry meaning. Don't use decorative illustrations.
+Add a diagram only when a structure is easier to see than to read. Typical examples are how new code connects to old code, a request flow, or a before/after layout. One diagram is usually enough, and zero is fine. Build it from inline SVG or HTML boxes, follow the Diagram rules in the Look section of `~/.claude/skills/tidy-page/SKILL.md`, label the real component names, and add a short legend if colours carry meaning. Don't use decorative illustrations.
 
 ## 5. Tidy pass
 

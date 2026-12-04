@@ -51,10 +51,12 @@ The house style lives with the `tidy-page` skill. Read these files before you bu
 
 | File | What it holds |
 |---|---|
-| `~/.claude/skills/tidy-page/SKILL.md` | The style rules, in the Look, Tooltips and Concept pills sections, and how to adapt the snippets, under Starting snippets |
-| `~/.claude/skills/tidy-page/examples/house-style.css` | The tokens, type, spacing, tabs, pills, tooltip, status tags and diagram palette |
-| `~/.claude/skills/tidy-page/examples/terms.js` | The glossary format, the code that marks terms and pills, and the accessible tooltip |
-| `~/.claude/skills/tidy-page/examples/markup.html` | The "In brief" summary with the concept key, a section heading with its pill row, and the tooltip container |
+| `~/.claude/skills/tidy-page/SKILL.md` | The style rules, in the Look, Tooltips and Concept pills sections, and how to use each file, under Starting snippets |
+| `~/.claude/skills/tidy-page/examples/house-style.css` | The shared tokens, type, spacing, pills, tooltip and status tags. Paste it whole |
+| `~/.claude/skills/tidy-page/examples/study-page.css` | The tabs, article column, concept colours and the animated diagram's nodes and edges |
+| `~/.claude/skills/tidy-page/examples/terms.js` | The code that marks terms and pills, fills pill rows, titles SVG labels and runs the tooltip. Paste it whole |
+| `~/.claude/skills/tidy-page/examples/arrowheads.js` | The diagram's arrowhead markers |
+| `~/.claude/skills/tidy-page/examples/markup.html` | The "In brief" summary with the concept key, a section heading with its pill row, the tooltip container and the page script that marks terms |
 
 The snippets come from a tutorial page about an online checkout. Replace the example concepts, `--c-*` colour pairs and `GLOSS` entries with ones for your subject.
 
@@ -95,11 +97,10 @@ Every form follows these rules:
   - two or three short paragraphs;
   - one code panel with the real payload, snippet or log record crossing that step.
 - **Scenarios:** when the mechanism branches, add a switcher with two to four scenarios, such as success, a policy refusal and a dependency failure. Each scenario changes only the steps that differ. Switching scenario keeps the reader on the same step when that step exists in both scenarios.
-- **Boundaries:** shade each region that runs in one process or trust zone, and label the shaded region.
-- **Edge labels:** label every edge with what travels along the edge, such as `POST /access/v1/evaluation` or `200 { decision: false }`. Show the current step's label on its packet, and keep the other labels quieter so the moving packet stands out.
+- **Edge labels:** show the current step's label on its packet, and keep the other labels quieter so the moving packet stands out.
 - **Outcome table:** when the scenarios end in different results, add a short table below the diagram, such as one status code per scenario.
 
-The diagram takes its colours from the house style's diagram palette.
+The diagram also follows the Diagram rules in the Look section of `~/.claude/skills/tidy-page/SKILL.md`: its palette, arrowheads, edge labels and shaded regions.
 
 ### 4.4 Quiz (10 questions)
 
@@ -123,6 +124,7 @@ Follow the Tooltips and Concept pills sections of `~/.claude/skills/tidy-page/SK
 
 Reread every piece of text once against tidy-prose, and look especially at step descriptions and quiz explanations. Then check these points:
 
+- The page's script parses. Extract it to the scratchpad and run `node --check`.
 - Every quiz answer matches the article and the diagram. A quiz that contradicts the page is the worst defect this page can have.
 - Each "Revisit:" pointer names a step or section that exists in the scenario it refers to.
 - Each scenario's steps are numbered consecutively and end with what the caller receives.

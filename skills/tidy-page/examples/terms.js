@@ -1,31 +1,27 @@
-/* Glossary tooltips and concept pills, taken from a study page that follows every
-   house-style rule. The example subject is an online checkout.
+/* Glossary tooltips and concept pills for every house-style page.
+   Paste this whole file, unchanged, into the page's script, after the page
+   defines GLOSS and before the page calls markTerms() or titleSvgLabels().
+
+   The page defines GLOSS: one entry per term, as [key, regex source,
+   definition, concept id]. Leave the concept id out, or set it to null, for a
+   plain term with a dotted underline (.t). An entry with a concept id renders
+   as a pill in that concept's colour (.pill[data-c=...]).
+
    Needs this markup once, near the end of <body>:
      <div id="tip" role="tooltip" hidden></div>
      <div id="gldefs" hidden></div>
-   GLOSS entries are examples for one page. Each entry is
-   [key, regex source, definition, concept id or null]. An entry with a
-   concept id renders as a pill in that concept's colour (.pill[data-c=...]);
-   an entry with null renders as a dotted-underline term (.t). */
 
-/* ---------- Glossary (example entries) ---------- */
-const GLOSS = [
-  ['Gateway', '\\b[Gg]ateway\\b', 'The service that receives every checkout request and checks the caller before passing the request on.', 'gw'],
-  ['Order', '\\b[Oo]rders?\\b', 'One customer purchase, with its items, prices and payment details.', 'order'],
-  ['Queue', '\\b[Qq]ueues?\\b', 'A durable list of orders waiting to be processed, so a slow step never blocks the customer.', 'queue'],
-  ['Worker', '\\b[Ww]orkers?\\b', 'A process that takes one order from the queue at a time and charges the payment.', 'worker'],
-  ['Ledger', '\\b[Ll]edger\\b', 'The append-only record of every charge and refund. Nothing in the ledger is ever edited.', 'ledger'],
-  ['Receipt', '\\b[Rr]eceipts?\\b', 'The confirmation the customer gets once the ledger records the charge.', 'receipt'],
-  // ...one entry per term on the page...
-  ['idempotency key', '\\bidempotency keys?\\b', 'A value sent with a request so that a retried request has the same effect as the first one.', null],
-];
-const G = {}; GLOSS.forEach(g => { G[g[0]] = { def: g[2], c: g[3] }; });
-const CONCEPT_KEYS = { gw: 'Gateway', order: 'Order', queue: 'Queue', worker: 'Worker', ledger: 'Ledger', receipt: 'Receipt' };
+   Text inside headings, code, tables, labels, summaries, links, buttons and
+   SVG stays unmarked, as does text inside .pill, .t, .tag or .no-terms. Add
+   the no-terms class to any other element whose text should stay unmarked. */
+
+const G = {}; GLOSS.forEach(g => { G[g[0]] = { def: g[2], c: g[3] || null }; });
 const gldefs = document.getElementById('gldefs');
+const GID = {};
 GLOSS.forEach((g, i) => {
   const d = document.createElement('span'); d.id = 'gl-' + i; d.textContent = g[0] + ': ' + g[2]; gldefs.appendChild(d);
+  GID[g[0]] = 'gl-' + i;
 });
-const GID = {}; GLOSS.forEach((g, i) => { GID[g[0]] = 'gl-' + i; });
 const RE = new RegExp(GLOSS.map(g => '(' + g[1] + ')').join('|'), 'g');
 
 function makeMark(key, text) {
@@ -41,12 +37,15 @@ function wire(el) {
   el.tabIndex = 0;
   el.setAttribute('aria-describedby', GID[el.dataset.k]);
 }
-const SKIP = new Set(['CODE', 'PRE', 'H1', 'H2', 'H3', 'H4', 'TABLE', 'A', 'BUTTON', 'SCRIPT', 'STYLE']);
+
+const SKIP_TAGS = new Set(['CODE', 'PRE', 'H1', 'H2', 'H3', 'H4', 'TABLE', 'LABEL', 'SUMMARY', 'A', 'BUTTON', 'SCRIPT', 'STYLE', 'svg']);
+const SKIP_CLASSES = ['pill', 't', 'tag', 'no-terms'];
 function markTerms(root) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode(n) {
       for (let p = n.parentNode; p && p !== root.parentNode; p = p.parentNode) {
-        if (SKIP.has(p.nodeName) || (p.classList && (p.classList.contains('pill') || p.classList.contains('t')))) return NodeFilter.FILTER_REJECT;
+        if (SKIP_TAGS.has(p.nodeName)) return NodeFilter.FILTER_REJECT;
+        if (p.classList && SKIP_CLASSES.some(c => p.classList.contains(c))) return NodeFilter.FILTER_REJECT;
       }
       return NodeFilter.FILTER_ACCEPT;
     }
@@ -68,10 +67,28 @@ function markTerms(root) {
       n.parentNode.replaceChild(frag, n);
     }
   });
-  root.querySelectorAll('.pill, .t').forEach(wire);
+  root.querySelectorAll('.pill[data-k], .t[data-k]').forEach(wire);
 }
 
-/* Tooltip */
+/* Fills each .prow from its data-row list of glossary keys, and wires the pills in the concept key. */
+function renderPillRows() {
+  document.querySelectorAll('.prow').forEach(row => {
+    row.dataset.row.split(',').forEach(k => row.appendChild(makeMark(k, k)));
+  });
+  document.querySelectorAll('.key .pill, .prow .pill').forEach(wire);
+}
+
+/* Gives each SVG text that names a glossary term a <title> with the term's definition. */
+function titleSvgLabels(svg) {
+  svg.querySelectorAll('text').forEach(t => {
+    RE.lastIndex = 0; const keys = [];
+    let m; while ((m = RE.exec(t.textContent))) { let gi = 1; while (m[gi] === undefined) gi++; const k = GLOSS[gi - 1][0]; if (!keys.includes(k)) keys.push(k); }
+    if (!keys.length) return;
+    const ti = document.createElementNS('http://www.w3.org/2000/svg', 'title'); ti.textContent = keys.map(k => k + ': ' + G[k].def).join('\n'); t.appendChild(ti);
+  });
+}
+
+/* Tooltip: hover, keyboard focus and tap open it; Escape or a tap elsewhere closes it. */
 const tip = document.getElementById('tip');
 let tipFor = null;
 function showTip(el) {
@@ -82,7 +99,7 @@ function showTip(el) {
   tip.hidden = false; tipFor = el;
   const r = el.getBoundingClientRect(); const vw = document.documentElement.clientWidth; const vh = window.innerHeight;
   const tw = tip.offsetWidth, th = tip.offsetHeight;
-  let left = Math.min(Math.max(8, r.left + r.width / 2 - tw / 2), vw - tw - 8);
+  const left = Math.min(Math.max(8, r.left + r.width / 2 - tw / 2), vw - tw - 8);
   let top = r.bottom + 8;
   if (top + th > vh - 8) top = r.top - th - 8;
   if (top < 8) top = 8;
@@ -97,19 +114,3 @@ document.addEventListener('focusout', e => { const m = markOf(e); if (m && tipFo
 document.addEventListener('click', e => { const m = markOf(e); if (m) showTip(m); else hideTip(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
 window.addEventListener('scroll', () => { if (tipFor) showTip(tipFor); }, { passive: true });
-
-/* Pill rows and key */
-document.querySelectorAll('.prow').forEach(row => {
-  row.dataset.row.split(',').forEach(k => row.appendChild(makeMark(k, k)));
-});
-document.querySelectorAll('.key .pill, .prow .pill').forEach(wire);
-document.querySelectorAll('#article .gl').forEach(markTerms);
-
-/* ---------- Diagram arrowheads: one marker per edge state ---------- */
-/* el() is a small createElementNS helper; svg is the diagram's <svg>. */
-const defs = el('defs', {}, svg);
-[['arr', '#3d3d3d'], ['arrcur', '#1d3f8f'], ['arrfut', '#8c8c8c'], ['arrfail', '#b3261e']].forEach(([id, c]) => {
-  const m = el('marker', { id, viewBox: '0 0 10 10', refX: '9', refY: '5', markerWidth: '7', markerHeight: '7', orient: 'auto-start-reverse' }, defs);
-  el('path', { d: 'M0 0 L10 5 L0 10 z', fill: c }, m);
-
-});

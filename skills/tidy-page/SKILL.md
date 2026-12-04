@@ -9,20 +9,24 @@ Patch an existing page so it matches the house style. This file and the `example
 
 ## Starting snippets
 
-Don't rebuild the style from scratch. The `examples/` folder next to this file holds working code taken from a page that follows every rule below. The example subject is an online checkout, with six concepts from gateway to receipt:
+Don't rebuild the style from scratch. The `examples/` folder next to this file holds the house style as code. Every house-style page, and every skill that builds one, uses these files:
 
-| File | What it holds |
-|---|---|
-| `examples/house-style.css` | The colour and font tokens, base type and spacing, tinted code, centred columns, the concept key and pill rows, pill and term styles, the tooltip, status tags, the diagram's own palette, and narrow-screen rules |
-| `examples/terms.js` | The glossary format, the code that marks terms and pills in text, the accessible tooltip (hover, focus, tap, Escape, viewport flipping), pill rows and the key, and the diagram's arrowhead markers |
-| `examples/markup.html` | The opening summary with the concept key, a section heading with its pill row, and the tooltip container |
+| File | What it holds | How to use it |
+|---|---|---|
+| `examples/house-style.css` | The tokens for every colour, font and diagram value, base type and spacing, tinted code, term and pill styles, the tooltip, status tags, reduced motion and narrow-screen rules | Paste it whole and unchanged into the page's `<style>`, then add the page's own rules after it |
+| `examples/terms.js` | The glossary tooltips: marking terms and pills in text, pill rows, `<title>`s for SVG labels, and the accessible tooltip | Paste it whole and unchanged into the page's script, after the page's `GLOSS` |
+| `examples/study-page.css` | Tabs, the article column, the concept key and pill rows, the concept colours, and the animated flow diagram's nodes and edges | Paste it after `house-style.css` on a page with tabs, concept pills or an animated diagram. Replace the example `--c-*` concept colours |
+| `examples/arrowheads.js` | Arrowhead markers coloured from the tokens, for a diagram that script builds | Adapt it to the page's diagram |
+| `examples/markup.html` | The opening summary with the concept key, a section heading with its pill row, the tooltip container, and a page script that defines `GLOSS`, pastes `terms.js` and marks the page | Copy the patterns the page needs |
+
+The example subject is an online checkout, with six concepts from gateway to receipt. A published page must be one self-contained file, so paste the files in when you write the page. Don't link to them.
 
 Read the files you need before you edit the page, then adapt them:
 
-- **Keep the page's own structure.** Rename selectors in the snippets to match the page's elements, ids and class names, rather than renaming the page's elements to match the snippets.
+- **Keep the shared files whole.** Don't edit `house-style.css` or `terms.js` inside a page. If a page needs a different value, override it in the page's own rules after the pasted file. If every page needs the change, change the file in this folder.
+- **Keep the page's own structure.** Rename selectors in `study-page.css` and `markup.html` to match the page's elements, ids and class names, rather than renaming the page's elements to match the snippets.
 - **Replace the example content.** The concept ids, the `--c-*` colour pairs and the `GLOSS` entries belong to the example page. Write new ones for the page you're patching.
-- **Keep the tokens.** Reuse the token values for the background, panels, text, code, semantic colours and diagram as they are, unless the page needs a hue for a concept.
-- **Merge, don't stack.** Where the page already has tooltip or glossary code, change that code to match the rules, rather than adding a second copy beside it.
+- **Merge, don't stack.** Where the page already has tooltip or glossary code, replace that code with `terms.js`, rather than adding a second copy beside it.
 
 ## 1. Get the page and keep the original
 
@@ -52,19 +56,23 @@ If the user asked for only part of this, such as the look or the wording, do onl
 
 These rules override the Artifact tool's default theming, including its dark-mode guidance. The page has one light theme and no dark theme. A viewer whose system is set to dark sees the same palette.
 
-- **Theme:** use one soft pastel palette on a warm tan or beige background, such as `#efe6d6`, with cream panels (`#fbf7ef`) and warm dark text (`#2f2a24`).
-  - Define every colour as a token on `:root`, and set `color-scheme: light`.
+- **Theme:** use the tokens in `examples/house-style.css`. They give one soft pastel palette: a warm beige background, cream panels, warm dark text and a brown accent.
+  - Define every colour as a token on `:root`, and set `color-scheme: light`. The page's own colours, such as concept colours or extra status colours, go in a second `:root` block after the pasted file.
   - Remove the page's `prefers-color-scheme: dark` and `[data-theme="dark"]` blocks.
   - Keep `body` on an explicit token background.
 - **Fonts:** set headings and body text in Helvetica, with the stack `"Helvetica Neue", Helvetica, Arial, sans-serif`. Set code in a monospace face such as IBM Plex Mono from Google Fonts. Helvetica can't load from Google Fonts, so the page relies on the viewer's system font. Drop any Google Fonts the page no longer uses.
 - **Spacing:** set body text at a line height of about 1.8, with about 16px between paragraphs and 4px between bullets. Give dense panels, explanations and tooltips a line height of at least 1.6.
 - **Layout:** centre each view's content. Put reading text in a column of about 96 characters, and wide content such as a diagram in a column of up to about 1,200px. Keep every view centred the same way.
-- **Code:** give inline code and code panels a background tinted slightly away from the page background, such as a deeper tan (`#e6dac4`) on beige, so code stands out from prose.
+- **Code:** give inline code and code panels the `--code-bg` tint, a deeper tan than the page background, so code stands out from prose.
 - **Semantic colours:** where the page shows success, refusal or failure, use one colour for each, the same everywhere on the page.
 - **Status labels and pills:** draw small labels as inline highlights with no border, outline or underline. The fill is the colour's tint, a little deeper than the pale tint. The text is the full colour and stays readable on the fill.
-- **Diagram:** draw the diagram on a light, high-contrast palette of its own, apart from the tan page tints, in every theme. A white ground with dark slate strokes works.
+- **Diagram:** these rules cover every drawn diagram, static or animated.
+  - Draw the diagram on its own light, high-contrast palette, the `--d-*` tokens, apart from the tan page tints.
   - Keep strokes, arrowheads and labels dark enough to read, including on faded edges. An arrowhead fades with its edge, so make faded edges dark enough that their arrowheads still show.
-  - Give every edge an arrowhead.
+  - Give every edge an arrowhead in the colour of its edge. `examples/arrowheads.js` shows the markers.
+  - Label every edge with what travels along it, such as `POST /orders` or `200 { status: "paid" }`.
+  - Shade each region that runs in one process, environment or trust zone, and label the shaded region.
+  - In a static layout, draw edges with right angles, so they don't cross boxes.
   - Keep diagram text at 11px or more.
   - Don't colour diagram nodes by concept.
 
@@ -94,7 +102,7 @@ Give every technical term and abbreviation a tooltip with a short definition. On
   - Make each marked term and each pill focusable (`tabindex="0"`), and link it to its tooltip with `aria-describedby`.
   - Show the tooltip on hover, on keyboard focus and on tap, so it works on touch screens, where the `title` attribute does nothing. Escape or a tap elsewhere closes it.
   - Keep each tooltip inside the viewport. Flip it above or below the term, and narrow it at phone width.
-- **Diagrams:** in an SVG, add a `<title>` child to each node and to each label that contains a glossary term. In a 3D diagram, give the HTML label overlays the same tooltips as the text.
+- **Diagrams:** in an SVG, add a `<title>` child to each node, and call `titleSvgLabels()` from `terms.js` to title each label that contains a glossary term. In a 3D diagram, give the HTML label overlays the same tooltips as the text.
 
 ## 6. Concept pills (pages that explain a mechanism)
 
@@ -118,6 +126,7 @@ Check these points once, fix what you find in one pass, then publish:
 
 - The page's script parses. Extract it and run `node --check`, keeping scratch files in the scratchpad.
 - No dark-theme blocks remain, and every colour comes from a token.
+- The pasted `house-style.css` and `terms.js` match the files in `examples/`.
 - No sentence lists three or more items inline, apart from the exceptions in section 4.
 - Every glossary entry is used, every abbreviation has an entry, and every pill has a tooltip.
 - Each concept has one colour everywhere, and that colour never matches a semantic or accent colour.

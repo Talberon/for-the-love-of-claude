@@ -1,0 +1,132 @@
+<title>SHOP-142 Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* PASTE: ~/.claude/skills/tidy-page/examples/house-style.css */
+/* PASTE: ~/.claude/skills/tidy-page/examples/study-page.css */
+
+/* ---- PR review: the stats line, finding headings and the scenario panel. Keep these rules. ---- */
+.stats { font-size: 0.9rem; color: var(--muted); margin: 0; }
+.finding { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.finding .tag { font-size: 0.8rem; font-weight: 400; }
+.scenario { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 0 0 16px; }
+.scenario p:last-child, .scenario ol:last-child { margin-bottom: 0; }
+#gloss-list h3 { font-size: 1.05rem; margin: 24px 0 4px; }
+</style>
+
+<!-- ---- Content. Replace everything from here to the script; keep the classes and ids. ---- -->
+<header class="masthead">
+  <h1>SHOP-142 review</h1>
+  <p class="sub"><code>feature/refund-ledger</code> compared with <code>main</code>, at <code>4f2c9e1</code></p>
+  <p class="stats no-terms">14 commits · 38 files · +2,140 −310 lines · reviewed 8 December 2026</p>
+</header>
+<nav class="views" aria-label="Pages"></nav>
+
+<main>
+<!-- Overview: the verdict, the pages in reading order and the findings table. -->
+<section class="view" id="overview" data-title="Overview">
+  <h2>The short version</h2>
+  <p>The branch meets three of the four acceptance criteria in SHOP-142. One bug blocks the fourth: a refund in any currency other than the default fails to save.</p>
+  <div class="callout"><p><strong>Blocks the merge.</strong> Every refund with a <code>currency</code> other than <code>GBP</code> throws on insert, so the refund never reaches the ledger.</p></div>
+
+  <h2>Pages</h2>
+  <p>Each page takes about five minutes to read.</p>
+  <ol>
+    <li><a href="#bugs">Bugs</a>: the bugs the review proved, with the scenario that triggers each one.</li>
+    <li><a href="#criteria">Acceptance criteria</a>: whether the branch meets each criterion in SHOP-142.</li>
+    <li><a href="#gaps">Gaps in the criteria</a>: behaviour the branch has to handle that no criterion covers.</li>
+    <li><a href="#glossary">Glossary</a>: the terms the other pages link to.</li>
+  </ol>
+
+  <h2>Findings</h2>
+  <table>
+    <thead><tr><th>Finding</th><th>Confidence</th><th>Proof</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#bug-currency">Refunds outside GBP fail to save</a></td><td>95%</td><td>Failing test</td></tr>
+      <tr><td><a href="#bug-retry">A retried refund is counted twice in the export</a></td><td>80%</td><td>Code trace</td></tr>
+    </tbody>
+  </table>
+  <p>The review checked 5 suspects and dropped 3 that the code or the tests disproved.</p>
+</section>
+
+<!-- Bugs: one h2 per finding, with the confidence tag, the scenario, the evidence and the fix's scope. -->
+<section class="view" id="bugs" data-title="Bugs">
+  <h2 class="finding" id="bug-currency">Refunds outside GBP fail to save <span class="tag fail">95% confident</span></h2>
+  <p><code>recordRefund()</code> never sets <code>currency</code> on the row, but the migration makes the column required.</p>
+  <div class="scenario">
+    <p><strong>Scenario</strong></p>
+    <ol>
+      <li>A customer paid in EUR asks for a refund.</li>
+      <li>The refund service calls <code>recordRefund()</code> with <code>currency: 'EUR'</code>.</li>
+      <li>The insert fails on the not-null constraint, and the refund never reaches the ledger.</li>
+    </ol>
+  </div>
+  <p><strong>Proof.</strong> A verifier wrote <code>recordRefund.eur.test.ts</code>, which fails with <code>null value in column "currency"</code>. The test passes once <code>recordRefund()</code> sets the field.</p>
+  <p><strong>Where.</strong> <code>src/refunds/record.ts:42</code>, added on this branch.</p>
+
+  <h2 class="finding" id="bug-retry">A retried refund is counted twice in the export <span class="tag fail">80% confident</span></h2>
+  <p>The export sums refunds by row, but a retry with a fresh idempotency key adds a second row for the same payment.</p>
+  <div class="scenario">
+    <p><strong>Scenario</strong></p>
+    <ol>
+      <li>The checkout API times out on <code>POST /refunds</code>, and the client retries with a new idempotency key.</li>
+      <li><code>recordRefund()</code> finds no row with that key and inserts a second row.</li>
+      <li>The nightly export reports the refund twice.</li>
+    </ol>
+  </div>
+  <p><strong>Proof.</strong> A verifier traced the retry path through <code>src/refunds/record.ts:30-48</code> and <code>src/export/refunds.ts:18</code>. The verifier couldn't confirm whether the client reuses the key on a retry, because the client lives in another repo.</p>
+  <p><strong>Where.</strong> <code>src/export/refunds.ts:18</code>, added on this branch.</p>
+</section>
+
+<!-- Acceptance criteria: one row per criterion, in the ticket's order and wording. -->
+<section class="view" id="criteria" data-title="Acceptance criteria">
+  <h2>SHOP-142 acceptance criteria</h2>
+  <p>The criteria come from the ticket's description, read on 8 December 2026.</p>
+  <table>
+    <thead><tr><th>#</th><th>Criterion</th><th>Status</th><th>Evidence</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Each refund is stored as its own ledger row.</td><td><span class="tag refuse">Partly met</span></td><td>Met for GBP. <a href="#bug-currency">Refunds outside GBP fail to save</a>.</td></tr>
+      <tr><td>2</td><td>A retried request doesn't create a second refund.</td><td><span class="tag ok">Met</span></td><td>The unique index on <code>idempotency_key</code>, and <code>record.test.ts:88</code>.</td></tr>
+      <tr><td>3</td><td>The nightly export includes refunds.</td><td><span class="tag ok">Met</span></td><td><code>src/export/refunds.ts</code>, and <code>refunds.test.ts:12</code>.</td></tr>
+      <tr><td>4</td><td>The feature is behind the <code>refundLedger</code> flag.</td><td><span class="tag ok">Met</span></td><td><code>src/flags.ts:9</code>. The flag defaults to <code>true</code>.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Gaps: behaviour the change has to handle that no criterion states. -->
+<section class="view" id="gaps" data-title="Gaps in the criteria">
+  <h2>Gaps in the criteria</h2>
+  <p>The ticket's author should decide each of these points. The branch's behaviour isn't wrong against the ticket, because the ticket doesn't say.</p>
+  <ul>
+    <li><strong>Partial refunds.</strong> No criterion says whether two partial refunds on one payment make one row or two. The branch makes two.</li>
+    <li><strong>Flag default.</strong> Criterion 4 asks for a flag but not its default. The flag ships as <code>true</code>, so every refund takes the new path on deploy.</li>
+  </ul>
+</section>
+
+<section class="view" id="glossary" data-title="Glossary">
+  <h2>Glossary</h2>
+  <p>The first use of each term on the other pages links to its entry here.</p>
+  <div id="gloss-list"></div>
+</section>
+</main>
+
+<script>
+// ---- Page data. Replace everything in this block; the code below it stays as it is. ----
+
+/* Glossary: [term, regex source, definition]. Leave class and file names in `code` unlinked. */
+const GLOSS = [
+  ['idempotency key', '\\bidempotency keys?\\b', 'A value the client sends with a request, so that the server can tell a retry from a new request.'],
+  ['migration', '\\bmigrations?\\b', 'A versioned script that changes a database schema.'],
+  ['not-null constraint', '\\bnot-null constraint\\b', 'A database rule that rejects a row when a required column has no value.'],
+];
+
+// ---- End of page data. ----
+
+/* PASTE: ~/.claude/skills/tidy-page/examples/views.js */
+/* PASTE: ~/.claude/skills/pr-review/examples/glossary.js */
+
+renderGlossary();
+document.querySelectorAll('section.view:not(#glossary)').forEach(linkTerms);
+initViews({ pager: true });
+</script>

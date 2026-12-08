@@ -23,4 +23,5 @@ Below is a summary of the skills in this repo, in roughly the order in which I u
 | [`polish-pass`](skills/polish-pass/SKILL.md) | Cleans up a branch's changes before review, in chunks the developer commits themselves. |
 | [`breakdown`](skills/breakdown/SKILL.md) | Splits one long Markdown document into a folder of short pages with a README and a glossary. |
 | [`branch-summary`](skills/branch-summary/SKILL.md) | Writes a five-minute HTML overview of what a branch changes compared with its base branch. |
+| [`pr-review`](skills/pr-review/SKILL.md) | Finds and proves high-impact bugs in a branch's changes, checks the branch against its ticket's acceptance criteria, and lists gaps in those criteria. |
 | [`to-tasklist`](skills/to-tasklist/SKILL.md) | Turns a Jira ticket into a tasklist page with a stage diagram, the acceptance criteria and a task list whose ticks save for everyone. |

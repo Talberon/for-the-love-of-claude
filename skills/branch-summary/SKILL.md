@@ -1,6 +1,6 @@
 ---
 name: branch-summary
-description: Write a plain-language, five-minute HTML overview of what a git branch changes compared with its base branch, with the changes grouped into categories and a diagram only where it helps. Use this whenever the user asks to summarize, describe, explain or write up "the changes on this branch", "what this branch does", "what changed vs master/main", or wants something to review before a PR or to hand a reviewer, even if they don't say "HTML" or "summary". Not for reviewing code for bugs (use code-review) or writing a commit message.
+description: Write a plain-language, five-minute HTML overview of what a git branch changes compared with its base branch, with the changes grouped into categories and a diagram only where it helps. Use this whenever the user asks to summarize, describe, explain or write up "the changes on this branch", "what this branch does", "what changed vs master/main", or wants something to review before a PR or to hand a reviewer, even if they don't say "HTML" or "summary". Not for reviewing code for bugs (use pr-review) or writing a commit message.
 ---
 
 # Branch summary

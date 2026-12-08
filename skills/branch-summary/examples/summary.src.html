@@ -1,0 +1,99 @@
+<title>SHOP-142 Refund Ledger</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* PASTE: ~/.claude/skills/tidy-page/examples/house-style.css */
+/* PASTE: ~/.claude/skills/tidy-page/examples/study-page.css */
+/* PASTE: ~/.claude/skills/diagram/examples/diagram.css */
+
+/* ---- Branch summary: the stats line and the likely-bug asterisk. Keep these rules. ---- */
+.stats { font-size: 0.9rem; color: var(--muted); margin: 0; }
+.bug { color: var(--fail); font-weight: 700; font-size: 0.85em; vertical-align: super; line-height: 0; padding: 0 2px; cursor: help; text-decoration: none; }
+.bug-key { color: var(--fail); font-weight: 700; }
+</style>
+
+<!-- ---- Content. Replace everything from here to the notes; keep the classes and ids. ---- -->
+<header class="masthead">
+  <h1>Refund ledger</h1>
+  <p class="sub">What <code>feature/refund-ledger</code> changes compared with <code>main</code></p>
+  <p class="stats no-terms">14 commits · 38 files · +2,140 −310 lines · 860 lines of tests. A red <span class="bug-key">*</span> marks a likely bug. Hover over it or tap it for details.</p>
+</header>
+<nav class="views" aria-label="Pages"></nav>
+
+<main>
+<!-- One section per page. data-title names the page in the link row and the pager. -->
+<section class="view" id="overview" data-title="Overview">
+  <h2>The short version</h2>
+  <p>The branch stores every refund in its own <code>ledger.refunds</code> table, instead of as a negative payment. A new migration adds the table. The refund service writes the row, and the nightly finance export reads it.</p>
+  <div class="callout"><p><strong>Turned on by default.</strong> The <code>refundLedger</code> flag ships as <code>true</code>, so every refund takes the new path as soon as the branch deploys.</p></div>
+</section>
+
+<section class="view" id="write" data-title="The refund write">
+  <h2>The refund service writes each refund once</h2>
+  <p><code>recordRefund()</code> inserts one row per refund, keyed on the idempotency key, so a retried request finds the first row instead of adding a second.<sup class="bug" data-tip="bug-currency" aria-label="Likely bug">*</sup></p>
+  <figure class="fig">
+    <div class="dwrap"><svg id="fig-write"></svg></div>
+    <figcaption>The refund path after this branch. The export reads the new table nightly.</figcaption>
+  </figure>
+</section>
+
+<section class="view" id="review" data-title="Review">
+  <h2>Tests</h2>
+  <p>Most of the new tests cover <code>recordRefund()</code>. The export change has one test, for the happy path only.</p>
+  <h2>What to look at when reviewing</h2>
+  <ol>
+    <li>The <code>refundLedger</code> flag defaults to <code>true</code>.</li>
+    <li><code>recordRefund()</code> holds most of the new logic.</li>
+    <li>The export has no test for a day with no refunds.</li>
+  </ol>
+</section>
+</main>
+
+<!-- ---- Notes for the likely-bug asterisks. Each id matches a data-tip above. ---- -->
+<div hidden>
+  <div id="bug-currency"><b>Likely bug</b><code>recordRefund()</code> never sets <code>currency</code>, but the migration makes the column required. Every insert would then fail. The missing field is confirmed in the code; the failure is inferred from the migration.</div>
+</div>
+
+<div id="tip" role="tooltip" hidden></div>
+<div id="gldefs" hidden></div>
+
+<script>
+// ---- Page data. Replace everything in this block; the code below it stays as it is. ----
+
+/* Glossary: [term, regex source, definition]. Leave class and file names in `code` unmarked. */
+const GLOSS = [
+  ['idempotency key', '\\bidempotency keys?\\b', 'A value the client sends with a request, so that the server can tell a retry from a new request.'],
+  ['migration', '\\bmigrations?\\b', 'A versioned script that changes a database schema.'],
+];
+
+/* Diagrams: one entry per <svg> id, in the format at the top of
+   ~/.claude/skills/diagram/examples/diagram.js. Leave this empty for a page with no diagram. */
+const DIAGRAMS = {
+  'fig-write': {
+    label: 'The checkout API sends each refund to the refund service, which writes it to the ledger table. The finance export reads the table nightly.',
+    nodes: [
+      { id: 'api', name: 'Checkout API', sub: 'POST /refunds', x: 20, y: 50 },
+      { id: 'svc', name: 'Refund service', sub: 'recordRefund()', x: 280, y: 50 },
+      { id: 'db', name: 'Ledger table', sub: 'ledger.refunds', x: 540, y: 50 },
+      { id: 'export', name: 'Finance export', sub: 'nightly CSV', x: 540, y: 200 },
+    ],
+    regions: [{ label: 'PAYMENTS CLUSTER', x: 260, y: 14, w: 440, h: 116 }],
+    edges: [
+      { from: 'api', to: 'svc', label: 'refund event' },
+      { from: 'svc', to: 'db', label: 'INSERT' },
+      { from: 'export', to: 'db', label: 'SELECT nightly' },
+    ],
+  },
+};
+
+// ---- End of page data. ----
+
+/* PASTE: ~/.claude/skills/tidy-page/examples/terms.js */
+/* PASTE: ~/.claude/skills/tidy-page/examples/views.js */
+/* PASTE: ~/.claude/skills/diagram/examples/diagram.js */
+
+Object.entries(DIAGRAMS).forEach(([id, d]) => drawDiagram(document.getElementById(id), d));
+document.querySelectorAll('section.view').forEach(markTerms);
+initViews({ pager: true });
+</script>

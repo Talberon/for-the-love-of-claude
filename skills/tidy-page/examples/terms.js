@@ -13,7 +13,13 @@
 
    Text inside headings, code, tables, labels, summaries, links, buttons and
    SVG stays unmarked, as does text inside .pill, .t, .tag or .no-terms. Add
-   the no-terms class to any other element whose text should stay unmarked. */
+   the no-terms class to any other element whose text should stay unmarked.
+
+   Notes: an element with data-tip="<id>" opens the same tooltip, filled with
+   the HTML of the hidden element that has that id, such as a likely-bug
+   marker. A note works anywhere, table cells included. wireNotes() makes each
+   note focusable and points its aria-describedby at the hidden element. It
+   runs once when this file loads, so call it again for notes added later. */
 
 const G = {}; GLOSS.forEach(g => { G[g[0]] = { def: g[2], c: g[3] || null }; });
 const gldefs = document.getElementById('gldefs');
@@ -92,10 +98,15 @@ function titleSvgLabels(svg) {
 const tip = document.getElementById('tip');
 let tipFor = null;
 function showTip(el) {
-  const k = el.dataset.k; if (!k || !G[k]) return;
-  tip.innerHTML = '';
-  const b = document.createElement('b'); b.textContent = k; tip.appendChild(b);
-  tip.appendChild(document.createTextNode(G[k].def));
+  if (el.dataset.tip) {
+    const note = document.getElementById(el.dataset.tip); if (!note) return;
+    tip.innerHTML = note.innerHTML;
+  } else {
+    const k = el.dataset.k; if (!k || !G[k]) return;
+    tip.innerHTML = '';
+    const b = document.createElement('b'); b.textContent = k; tip.appendChild(b);
+    tip.appendChild(document.createTextNode(G[k].def));
+  }
   tip.hidden = false; tipFor = el;
   const r = el.getBoundingClientRect(); const vw = document.documentElement.clientWidth; const vh = window.innerHeight;
   const tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -106,7 +117,7 @@ function showTip(el) {
   tip.style.left = left + 'px'; tip.style.top = top + 'px';
 }
 function hideTip() { tip.hidden = true; tipFor = null; }
-function markOf(e) { return e.target.closest && e.target.closest('.pill[data-k], .t[data-k]'); }
+function markOf(e) { return e.target.closest && e.target.closest('.pill[data-k], .t[data-k], [data-tip]'); }
 document.addEventListener('mouseover', e => { const m = markOf(e); if (m) showTip(m); });
 document.addEventListener('mouseout', e => { const m = markOf(e); if (m && tipFor === m) hideTip(); });
 document.addEventListener('focusin', e => { const m = markOf(e); if (m) showTip(m); else hideTip(); });
@@ -114,3 +125,14 @@ document.addEventListener('focusout', e => { const m = markOf(e); if (m && tipFo
 document.addEventListener('click', e => { const m = markOf(e); if (m) showTip(m); else hideTip(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
 window.addEventListener('scroll', () => { if (tipFor) showTip(tipFor); }, { passive: true });
+
+function wireNotes(root = document) {
+  root.querySelectorAll('[data-tip]').forEach(el => {
+    if (el.dataset.wired) return;
+    el.dataset.wired = '1';
+    el.tabIndex = 0;
+    if (!el.getAttribute('role')) el.setAttribute('role', 'button');
+    el.setAttribute('aria-describedby', el.dataset.tip);
+  });
+}
+wireNotes();

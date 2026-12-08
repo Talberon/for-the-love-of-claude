@@ -90,19 +90,7 @@ Read `~/.claude/skills/tidy-prose/SKILL.md` before you start, and read it fresh 
 
 ## 5. Tooltips
 
-Give every technical term and abbreviation a tooltip with a short definition. On a page with a quiz or a test, leave the quiz without tooltips, because the quiz tests whether the reader knows the terms.
-
-- **Glossary:** keep the definitions in one glossary object in the page script, keyed by term. Reuse the page's own glossary if it has one.
-  - Each definition is one or two sentences.
-  - For an abbreviation, the definition starts with the expanded name, as in "Transport Layer Security. The protocol that ..."
-  - Every glossary entry must be used on the page.
-- **Where to mark:** mark every occurrence in body text and panel text, not only the first, because the reader may start anywhere. Don't mark terms in headings or code panels. Code stays exactly as it appears in the source.
-- **Behaviour:**
-  - Mark a plain term with a dotted underline.
-  - Make each marked term and each pill focusable (`tabindex="0"`), and link it to its tooltip with `aria-describedby`.
-  - Show the tooltip on hover, on keyboard focus and on tap, so it works on touch screens, where the `title` attribute does nothing. Escape or a tap elsewhere closes it.
-  - Keep each tooltip inside the viewport. Flip it above or below the term, and narrow it at phone width.
-- **Diagrams:** in an SVG, add a `<title>` child to each node, and call `titleSvgLabels()` from `terms.js` to title each label that contains a glossary term. In a 3D diagram, give the HTML label overlays the same tooltips as the text.
+Follow `~/.claude/skills/tooltip/SKILL.md`. Its Check section doesn't apply here, because section 7 runs the checks.
 
 ## 6. Concept pills (pages that explain a mechanism)
 

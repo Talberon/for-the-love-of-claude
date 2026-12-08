@@ -16,12 +16,18 @@ Rules in the repo's `AGENTS.md`, `CLAUDE.md` or glossary take precedence over th
 - Keep a document under five minutes of reading. Cut or split it; don't compress it.
 - Delete sentences that restate the heading or the code.
 - Give each paragraph one topic, and put the main fact first.
+- End a piece when its point is made. Don't close with a summary of what it already said.
+- Keep one tense, one way of addressing the reader and one tone throughout a piece.
 
 ## Word choice
 
 - Avoid claudeisms: "robust", "seamless", "leverage", "ensure", "comprehensive", "it's worth noting", "not just X but Y", em-dash asides, and lists of three adjectives.
 - Avoid jargon. Use the glossary's term where one exists.
 - Write absolute dates, such as "4 December 2026".
+- Cut small qualifiers such as "a bit", "rather", "quite", "very" and "somewhat".
+- Cut a modifier that repeats its word: "blare loudly", "completely finished", "tall skyscraper".
+- State claims at their true size. Don't call a change "major", "critical" or "huge" unless it is.
+- Use contractions such as "don't" and "it's".
 
 ## Sentence structure
 
@@ -29,6 +35,8 @@ Rules in the repo's `AGENTS.md`, `CLAUDE.md` or glossary take precedence over th
 - Write out conditions a noun phrase hides: "the billing address if there's no shipping address", not "the fallback address".
 - Use the active voice when you know who acts.
 - Don't stack more than three nouns.
+- Use the verb, not a noun made from it: "decide", not "make a decision"; "validates", not "performs validation of".
+- Start a sentence with "But" when its direction turns, instead of placing "however" mid-sentence.
 - Write each instruction as a command, one per sentence.
 - Put a condition before the instruction it controls.
 - Don't write "X, so Y" to claim a consequence. Keep the half the reader needs, or split it, and replace "never" or "always" with the real condition.

@@ -1,6 +1,6 @@
 ---
 name: tidy-page
-description: Patch an existing artifact or HTML page so it follows the user's house style. The house style is Helvetica, one beige pastel theme, roomy spacing, tinted code, a light high-contrast diagram, bullet lists, tidy-prose wording, glossary tooltips and, on pages that explain a mechanism, colour-coded concept pills. Use when the user runs /tidy-page, or asks to tidy, restyle or apply the style guide or house style to a page, or to make a page match the tutorials, even if they don't name this skill. Not for building a new study page (use tutorial) or for prose in code, comments and docs (use tidy-prose).
+description: Patch an existing artifact or HTML page so it follows the user's house style. The house style is Helvetica, one beige pastel theme, roomy spacing, tinted code, house-style diagrams, bullet lists, tidy-prose wording, glossary tooltips and, on pages that explain a mechanism, colour-coded concept pills. Use when the user runs /tidy-page, or asks to tidy, restyle or apply the style guide or house style to a page, or to make a page match the tutorials, even if they don't name this skill. Not for building a new study page (use tutorial) or for prose in code, comments and docs (use tidy-prose).
 ---
 
 # Tidy page
@@ -13,15 +13,14 @@ Don't rebuild the style or its interactions from scratch. The `examples/` folder
 
 | File | What it holds | Used on |
 |---|---|---|
-| `examples/house-style.css` | The tokens for every colour, font and diagram value, base type and spacing, tinted code, term and pill styles, the tooltip, status tags, reduced motion and narrow-screen rules | Every page |
+| `examples/house-style.css` | The tokens for every page colour and font, base type and spacing, tinted code, term and pill styles, the tooltip, status tags, reduced motion and narrow-screen rules | Every page |
 | `examples/terms.js` | The glossary tooltips: marking terms and pills in text, pill rows, `<title>`s for SVG labels, notes that open a hidden element's HTML (`data-tip`), and the accessible tooltip | Every page |
-| `examples/study-page.css` | The masthead, view links, views and pager, the article column, the concept key, pill rows, callout and tables, the concept pill rule, and the animated flow diagram's nodes and edges | Pages with views, concept pills or an animated diagram |
+| `examples/study-page.css` | The masthead, view links, views and pager, the article column, the concept key, pill rows, callout and tables, and the concept pill rule | Pages with views or concept pills |
 | `examples/text.js` | `esc()`, `inline()` and `blocks()`, which render text from data with `code` spans, bullets and numbered lists | Pages whose script renders text from data |
 | `examples/views.js` | `initViews()`: hash-routed tabs or pages, with view links, an optional pager and deep links to an element inside a view | Pages with tabs or pages |
-| `examples/arrowheads.js` | Arrowhead markers coloured from the tokens, for a diagram that script builds | Pages with a diagram that script builds |
 | `examples/markup.html` | The view links, the opening summary with the concept key, a section heading with its pill row, a note, the tooltip container, and a page script that defines `GLOSS` and marks the page | Pages with concept pills |
 
-Each file's header comment says what markup and data it needs. The example subject is an online checkout, with six concepts from gateway to receipt.
+Each file's header comment says what markup and data it needs. The example subject is an online checkout, with six concepts from gateway to receipt. The diagram code and its rules live in the `diagram` skill, at `~/.claude/skills/diagram/`.
 
 ## Building a page
 
@@ -57,11 +56,11 @@ Pick the rules that fit the kind of page:
 
 - **Every page** gets the Look rules (section 3), the writing rules (section 4) and the tooltip rules (section 5).
 - **A page that explains a mechanism** gets concept pills (section 6). Tutorials, explainers and design write-ups are examples. A checklist, a dashboard, a form or a tool doesn't, because its parts aren't concepts the reader follows from section to section.
-- **A page with a drawn diagram** gets the diagram palette (section 3). A drawn diagram means an SVG, a canvas or a 3D scene.
+- **A page with a drawn diagram** gets the diagram rules (section 3). A drawn diagram means an SVG, a canvas or a 3D scene.
 
 **Don't change** any of these:
 - facts, numbers, data, scenarios or quiz answers;
-- the page's structure, interactions, element `id`s or hash routes;
+- the page's structure, interactions, element `id`s or hash routes, including a diagram's form;
 - storage keys or declared capabilities.
 
 **Headings:** keep headings unless tidy-prose requires a change. If you change one, update every link, anchor and pointer that names it, such as a quiz's "Revisit:" line.
@@ -82,15 +81,7 @@ These rules override the Artifact tool's default theming, including its dark-mod
 - **Code:** give inline code and code panels the `--code-bg` tint, a deeper tan than the page background, so code stands out from prose.
 - **Semantic colours:** where the page shows success, refusal or failure, use one colour for each, the same everywhere on the page.
 - **Status labels and pills:** draw small labels as inline highlights with no border, outline or underline. The fill is the colour's tint, a little deeper than the pale tint. The text is the full colour and stays readable on the fill.
-- **Diagram:** these rules cover every drawn diagram, static or animated.
-  - Draw the diagram on its own light, high-contrast palette, the `--d-*` tokens, apart from the tan page tints.
-  - Keep strokes, arrowheads and labels dark enough to read, including on faded edges. An arrowhead fades with its edge, so make faded edges dark enough that their arrowheads still show.
-  - Give every edge an arrowhead in the colour of its edge. `examples/arrowheads.js` shows the markers.
-  - Label every edge with what travels along it, such as `POST /orders` or `200 { status: "paid" }`.
-  - Shade each region that runs in one process, environment or trust zone, and label the shaded region.
-  - In a static layout, draw edges with right angles, so they don't cross boxes.
-  - Keep diagram text at 11px or more.
-  - Don't colour diagram nodes by concept.
+- **Diagram:** follow the Look, Layout and labels, and Check sections of `~/.claude/skills/diagram/SKILL.md`. Restyle the diagram with the `diagram` skill's files, and keep its form and interactions.
 
 ## 4. Writing
 
@@ -130,7 +121,7 @@ Check these points once, fix what you find in one pass, then publish:
 
 - The page's script parses. The build script checks this. For a page you pasted by hand, extract the script to the scratchpad and run `node --check`.
 - No dark-theme blocks remain, and every colour comes from a token.
-- The pasted `house-style.css` and `terms.js` match the files in `examples/`.
+- Every pasted shared file matches its file in `examples/` or in the `diagram` skill's `examples/`.
 - No sentence lists three or more items inline, apart from the exceptions in section 4.
 - Every glossary entry is used, every abbreviation has an entry, and every pill has a tooltip.
 - Each concept has one colour everywhere, and that colour never matches a semantic or accent colour.

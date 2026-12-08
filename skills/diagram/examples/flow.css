@@ -1,0 +1,47 @@
+/* Step-through diagram: the layout beside a sticky inspector, the scenario
+   and step controls, the outcome table and the packet. Paste it whole and
+   unchanged after house-style.css and diagram.css. flow.js builds the markup
+   these rules style. */
+
+/* ---- Diagram beside a sticky inspector ---- */
+.dgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 20px; align-items: start; }
+.dcol { min-width: 0; display: grid; gap: 12px; }
+.scen, .ctrl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.scen button, .ctrl button, .ctrl select {
+  font: inherit; font-size: 0.9rem; line-height: 1.2; min-height: 40px; padding: 6px 14px;
+  border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer;
+}
+.scen button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--panel); }
+.ctrl button:disabled { opacity: 0.45; cursor: default; }
+.dhint { font-size: 0.85rem; color: var(--muted); margin: 0; }
+.insp {
+  position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
+  font-size: 15px; line-height: 1.65;
+}
+.ctrl { padding-bottom: 10px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.ctrl .count { font: 500 13px var(--mono); color: var(--muted); margin: 0 4px; }
+.insp h3 { margin: 0 0 6px; font-size: 1.1rem; line-height: 1.3; }
+.insp .route { margin: 0 0 8px; }
+.tag.route { background: var(--accent-soft); color: var(--accent); }
+.insp .where { font-size: 0.85rem; color: var(--muted); margin: 0 0 10px; }
+.insp .gl p, .insp .gl ul, .insp .gl ol { margin: 0 0 10px; }
+.insp pre { font-size: 0.8rem; margin-top: 4px; }
+.outcomes { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+.outcomes th, .outcomes td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+
+/* ---- Packet: a call, a reply or a failure moving along the current edge ---- */
+svg .edge.cur .elabel { visibility: hidden; }
+svg .packet rect { fill: var(--d-call); }
+svg .packet text { font: 500 11px var(--mono); fill: var(--d-node); }
+svg .packet.reply rect { fill: var(--d-node); stroke: var(--d-call); stroke-width: 1.6; }
+svg .packet.reply text { fill: var(--d-call); }
+svg .packet.fail rect { fill: var(--fail); stroke: var(--fail); }
+svg .packet.fail text { fill: var(--d-node); }
+svg .break { stroke: var(--fail); stroke-width: 3; stroke-linecap: round; fill: none; }
+
+/* ---- Narrow screens: the inspector stacks under the diagram ---- */
+@media (max-width: 1000px) {
+  .dgrid { grid-template-columns: minmax(0, 1fr); }
+  .insp { position: static; max-height: none; }
+}

@@ -1,8 +1,9 @@
 /* House style: the shared base for every house-style page.
    Paste this whole file, unchanged, into the page's <style>, then add the
    page's own rules after it. study-page.css adds the tutorial furniture.
-   The tokens below are the source of truth for every colour, font and
-   diagram value; tidy-page/SKILL.md section 3 describes them. */
+   The tokens below are the source of truth for every page colour and font;
+   tidy-page/SKILL.md section 3 describes them. The diagram palette lives in
+   ~/.claude/skills/diagram/examples/diagram.css. */
 
 /* Fonts: load only the monospace face; Helvetica comes from the system. */
 /* <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap"> */
@@ -23,21 +24,6 @@
   --ok: #2e7d32;   --ok-soft: #d7ecd5;
   --refuse: #9a6a00; --refuse-soft: #f3e3b5;
   --fail: #b3261e; --fail-soft: #f6d5d1;
-  --d-bg: #fdfcf9;
-  --d-node: #ffffff;
-  --d-ink: #1d1d1d;
-  --d-edge: #3d3d3d;
-  --d-muted: #444444;
-  --d-label: #4a4a4a;
-  --d-future: #8c8c8c;
-  --d-unused: #b4b4b4;
-  --d-region1: #ebeef3;
-  --d-region2: #f0ede6;
-  --d-region3: #e2e8f0;
-  --d-region-line: #9aa3ad;
-  --d-region-ink: #3d4652;
-  --d-call: #1d3f8f;
-  --d-active: #fff3c4;
   --tip-bg: #2d261d;
   --tip-fg: #faf5ea;
   --tip-shadow: rgba(45, 38, 29, 0.25);

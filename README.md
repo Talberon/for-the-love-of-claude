@@ -18,6 +18,7 @@ Below is a summary of the skills in this repo, in roughly the order in which I u
 | [`replay`](skills/replay/SKILL.md) | Checks a finished branch's commits and suggests how to split them into one commit, or one PR, per concept. |
 | [`tutorial`](skills/tutorial/SKILL.md) | Builds a study page with a short article, a step-through diagram and a 10-question quiz on a subject you name. |
 | [`tidy-page`](skills/tidy-page/SKILL.md) | Restyles an existing HTML page or artifact to match the tutorial pages, with tidier wording, bullet lists and glossary tooltips. |
+| [`diagram`](skills/diagram/SKILL.md) | Draws diagrams on HTML pages in one style, from animated step-through flows to static figures, with labelled arrows and shaded regions. |
 | [`tooltip`](skills/tooltip/SKILL.md) | Gives every technical term and abbreviation on an HTML page a glossary tooltip that works on hover, keyboard focus and tap. |
 | [`polish-pass`](skills/polish-pass/SKILL.md) | Cleans up a branch's changes before review, in chunks the developer commits themselves. |
 | [`breakdown`](skills/breakdown/SKILL.md) | Splits one long Markdown document into a folder of short pages with a README and a glossary. |

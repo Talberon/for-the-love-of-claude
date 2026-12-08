@@ -1,6 +1,6 @@
 ---
 name: pr-review
-description: Review a git branch against its base branch for high-impact correctness bugs in the branch's own changes, and check the branch against its ticket's acceptance criteria. Each suspected bug gets a confidence percentage, and verifier subagents try to prove or disprove it before it reaches the report. Only proven, high-impact bugs make the report, which is a private paged HTML artifact laid out like a breakdown, with gaps in the acceptance criteria on their own page. Use when the user runs /pr-review, or asks to review a branch or PR for bugs or check it against its ticket. Not for an overview of what a branch does (use branch-summary) or for style and cleanup (use polish-pass). The skill runs in a subagent that can't see the conversation, so pass the branch, the base and the ticket key or URL in the argument when the user named them.
+description: Review a git branch against its base branch for high-impact correctness bugs in the branch's own changes, and check the branch against its ticket's acceptance criteria. Each suspected bug gets an impact level and a confidence percentage, and verifier subagents try to prove or disprove it before it reaches the report. Only proven, high-impact bugs make the report, which is a private paged HTML artifact laid out like a breakdown, with gaps in the acceptance criteria on their own page. Use when the user runs /pr-review, or asks to review a branch or PR for bugs or check it against its ticket. Not for an overview of what a branch does (use branch-summary) or for style and cleanup (use polish-pass). The skill runs in a subagent that can't see the conversation, so pass the branch, the base and the ticket key or URL in the argument when the user named them.
 context: fork
 agent: general-purpose
 background: false
@@ -11,7 +11,7 @@ background: false
 Find the bugs a branch adds, prove each one, and check that the branch does what its ticket asks. The report is a short paged HTML artifact with four parts:
 
 1. **Overview**: the verdict, the pages in reading order and a table of the findings.
-2. **Bugs**: each proven bug, with its confidence, the scenario that triggers it and the proof.
+2. **Bugs**: each proven bug, with its impact, its confidence, the scenario that triggers it and the proof.
 3. **Acceptance criteria**: whether the branch meets each criterion in the ticket.
 4. **Gaps in the criteria**: behaviour the branch has to handle that no criterion covers.
 
@@ -56,9 +56,17 @@ Keep a suspect only when all of these hold:
 
 - **It's in scope.** The branch adds or changes the faulty lines, or makes an old fault reachable. Leave out bugs that exist on the base branch unchanged.
 - **It's about correctness.** The scenario ends in wrong data, a crash, a security hole, a broken contract with a caller or an acceptance criterion the branch fails.
-- **It has high impact.** A user or a caller can trigger the scenario in normal use, or the failure does severe harm when it happens, such as lost or corrupted data.
+- **It has high impact.** Its impact level, below, is Critical or High.
 
 Leave out style, naming, structure, design choices, missing tests, performance and cleanups, unless one of them causes a wrong result.
+
+Give each suspect an impact level, for what happens if the branch merges without a fix:
+
+| Impact | When |
+| --- | --- |
+| Critical | The scenario loses or corrupts data, opens a security hole or takes a service down |
+| High | The scenario gives a wrong result or a crash that a user or a caller hits in normal use |
+| Below high | Anything less, such as a wrong result on a rare path that does little harm. Drop the suspect |
 
 Give each suspect a starting confidence, as a percentage, that the scenario happens as stated.
 
@@ -71,9 +79,9 @@ Give each verifier only what it needs, and not your reasoning:
 - the repo path, the branch and the range;
 - the scenario, as steps;
 - the files and lines involved;
-- the task, in these words: "Try to make this scenario happen, and try just as hard to show it can't. Prefer a test that fails on the branch. Otherwise trace the path through the code, and name each assumption you couldn't check. Return one verdict, proven, disproven or unclear, the proof and a confidence percentage."
+- the task, in these words: "Try to make this scenario happen, and try just as hard to show it can't. Prefer a test that fails on the branch. Otherwise trace the path through the code, and name each assumption you couldn't check. Return one verdict, proven, disproven or unclear, the proof, who can reach the scenario and a confidence percentage."
 
-Then set each suspect's final confidence from the proof:
+Recheck each suspect's impact level against who the verifier found can reach the scenario. Then set each suspect's final confidence from the proof:
 
 | Confidence | Proof |
 | --- | --- |
@@ -102,7 +110,7 @@ Then list the **gaps in the criteria** separately. A gap is behaviour the branch
 
 **Layout.** Read `~/.claude/skills/breakdown/SKILL.md`, and lay the report out as its section 4 lays out a folder, with each file as one page of the artifact:
 
-- The Overview page plays the part of `README.md`. It holds the verdict, a callout for any bug that should block the merge, a numbered "Pages" list with one line per page and a findings table.
+- The Overview page plays the part of `README.md`. It holds the verdict, a callout for each Critical bug, a numbered "Pages" list with one line per page and a findings table.
 - Each other page plays the part of a numbered subpage, and takes about five minutes to read. If the Bugs page runs past 1,300 words, split it on finding boundaries into "Bugs 1", "Bugs 2" and so on.
 - The Glossary page plays the part of `GLOSSARY.md`. The first use of each term on every other page links to the term's entry.
 
@@ -114,13 +122,18 @@ Then list the **gaps in the criteria** separately. A gap is behaviour the branch
 - one `<section class="view">` per page, with its `id` and `data-title`;
 - `GLOSS`, in the page data block.
 
-Give each bug an `id` such as `bug-currency`, so the findings table and the criteria page can link to it.
+Give each bug an `id` such as `bug-currency`, so the findings table and the criteria page can link to it. Each bug's heading carries two tags, as the template shows:
+
+- the impact level, in red for Critical and amber for High;
+- the confidence, in the neutral accent colour.
+
+Under each bug's scenario, an "If not fixed" line says in one sentence what happens once the branch merges, and to whom.
 
 ## 8. Check, then publish
 
 Check these points once, and fix what you find in one pass:
 
-- Every reported bug has a scenario, a proof, a confidence of at least 75% and a location the branch changed.
+- Every reported bug has a scenario, a proof, an impact of Critical or High, a confidence of at least 75% and a location the branch changed.
 - No bug restates a gap in the criteria, and no gap restates a bug.
 - No sentence comments on design, structure or style.
 - Every criterion from the ticket appears once, in the ticket's order.
@@ -135,7 +148,7 @@ Return these parts to the caller:
 
 - the link, and a note that the page is private until the user shares it;
 - the verdict in one sentence;
-- each reported bug, with its confidence and its proof;
+- each reported bug, with its impact, its confidence and its proof;
 - the number of criteria for each status, and the number of gaps;
 - the number of suspects dropped;
 - anything you couldn't read, such as the ticket or a linked doc.

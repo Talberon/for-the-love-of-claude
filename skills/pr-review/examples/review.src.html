@@ -10,6 +10,7 @@
 .stats { font-size: 0.9rem; color: var(--muted); margin: 0; }
 .finding { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .finding .tag { font-size: 0.8rem; font-weight: 400; }
+.tag.conf { background: var(--accent-soft); color: var(--accent); }
 .scenario { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; margin: 0 0 16px; }
 .scenario p:last-child, .scenario ol:last-child { margin-bottom: 0; }
 #gloss-list h3 { font-size: 1.05rem; margin: 24px 0 4px; }
@@ -41,10 +42,10 @@
 
   <h2>Findings</h2>
   <table>
-    <thead><tr><th>Finding</th><th>Confidence</th><th>Proof</th></tr></thead>
+    <thead><tr><th>Finding</th><th>Impact</th><th>Confidence</th><th>Proof</th></tr></thead>
     <tbody>
-      <tr><td><a href="#bug-currency">Refunds outside GBP fail to save</a></td><td>95%</td><td>Failing test</td></tr>
-      <tr><td><a href="#bug-retry">A retried refund is counted twice in the export</a></td><td>80%</td><td>Code trace</td></tr>
+      <tr><td><a href="#bug-currency">Refunds outside GBP fail to save</a></td><td><span class="tag fail">Critical</span></td><td>95%</td><td>Failing test</td></tr>
+      <tr><td><a href="#bug-retry">A retried refund is counted twice in the export</a></td><td><span class="tag refuse">High</span></td><td>80%</td><td>Code trace</td></tr>
     </tbody>
   </table>
   <p>The review checked 5 suspects and dropped 3 that the code or the tests disproved.</p>
@@ -52,7 +53,7 @@
 
 <!-- Bugs: one h2 per finding, with the confidence tag, the scenario, the evidence and the fix's scope. -->
 <section class="view" id="bugs" data-title="Bugs">
-  <h2 class="finding" id="bug-currency">Refunds outside GBP fail to save <span class="tag fail">95% confident</span></h2>
+  <h2 class="finding" id="bug-currency">Refunds outside GBP fail to save <span class="tag fail">Critical impact</span> <span class="tag conf">95% confident</span></h2>
   <p><code>recordRefund()</code> never sets <code>currency</code> on the row, but the migration makes the column required.</p>
   <div class="scenario">
     <p><strong>Scenario</strong></p>
@@ -62,10 +63,11 @@
       <li>The insert fails on the not-null constraint, and the refund never reaches the ledger.</li>
     </ol>
   </div>
+  <p><strong>If not fixed.</strong> Every customer who paid in a currency other than GBP loses their refund, and finance has no record of it.</p>
   <p><strong>Proof.</strong> A verifier wrote <code>recordRefund.eur.test.ts</code>, which fails with <code>null value in column "currency"</code>. The test passes once <code>recordRefund()</code> sets the field.</p>
   <p><strong>Where.</strong> <code>src/refunds/record.ts:42</code>, added on this branch.</p>
 
-  <h2 class="finding" id="bug-retry">A retried refund is counted twice in the export <span class="tag fail">80% confident</span></h2>
+  <h2 class="finding" id="bug-retry">A retried refund is counted twice in the export <span class="tag refuse">High impact</span> <span class="tag conf">80% confident</span></h2>
   <p>The export sums refunds by row, but a retry with a fresh idempotency key adds a second row for the same payment.</p>
   <div class="scenario">
     <p><strong>Scenario</strong></p>
@@ -75,6 +77,7 @@
       <li>The nightly export reports the refund twice.</li>
     </ol>
   </div>
+  <p><strong>If not fixed.</strong> Finance's nightly totals overstate refunds whenever a refund request times out and the client retries it.</p>
   <p><strong>Proof.</strong> A verifier traced the retry path through <code>src/refunds/record.ts:30-48</code> and <code>src/export/refunds.ts:18</code>. The verifier couldn't confirm whether the client reuses the key on a retry, because the client lives in another repo.</p>
   <p><strong>Where.</strong> <code>src/export/refunds.ts:18</code>, added on this branch.</p>
 </section>

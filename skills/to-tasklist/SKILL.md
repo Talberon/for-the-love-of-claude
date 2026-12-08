@@ -1,6 +1,6 @@
 ---
 name: to-tasklist
-description: Turn one Jira ticket into a private HTML tasklist artifact. The page holds a diagram of the pipeline the ticket delivers, the ticket's acceptance criteria and a task list grouped by stage. Each task says why it matters and where to look, ticks save for everyone who opens the page, and later changes are marked as updates. Use when the user runs /to-tasklist with a Jira key or URL, or asks to turn a ticket into a checklist, task list or tracker page, even if they don't name this skill. Not for a study page (use tutorial) or a branch overview (use branch-summary).
+description: Turn one Jira ticket into a private HTML tasklist artifact. The page holds a diagram of the pipeline the ticket delivers, the ticket's acceptance criteria and a task list grouped by stage. Each task says why it matters, where to look and what to follow up outside the repo, ticks save for everyone who opens the page, and later changes are marked as updates. Use when the user runs /to-tasklist with a Jira key or URL, or asks to turn a ticket into a checklist, task list or tracker page, even if they don't name this skill. Not for a study page (use tutorial) or a branch overview (use branch-summary).
 ---
 
 # To tasklist
@@ -16,13 +16,12 @@ The argument is a Jira key, such as `SHOP-142`, or a ticket URL.
 
 ## The template
 
-`examples/tasklist.html`, next to this file, is the page for a made-up ticket. Copy it rather than build a page from scratch. The template holds only what is specific to a tasklist. Two markers stand for the house style that the `tidy-page` skill owns:
+`~/.claude/skills/to-tasklist/examples/tasklist.src.html` is the page for a made-up ticket. Start from it, not from scratch. Its markers paste in the house style, the `diagram` skill's files and `tasklist.js`, which holds the progress diagram, the task list, the tick saving, the update subpanes and the follow-up panel. You write only the content:
 
-- Replace `/* PASTE: ~/.claude/skills/tidy-page/examples/house-style.css, unchanged */` with that file's whole content.
-- Replace `/* PASTE: ~/.claude/skills/tidy-page/examples/terms.js, unchanged */` with that file's whole content.
-- Replace everything between `Page data` and `End of page data` in the script.
-- Replace the header, the footer, the figure's `aria-label` and the zone box in the SVG.
-- Leave the rest of the CSS and the script as they are. They hold the task list, the tick saving and the "Updated" pill.
+- the header and the footer;
+- everything between `Page data` and `End of page data` in the script, whose comments give each format.
+
+Build the page as the Building a page section of `~/.claude/skills/tidy-page/SKILL.md` says.
 
 ## 1. Read the ticket
 
@@ -69,28 +68,40 @@ A `done` task starts ticked.
 
 **Why, and where to look.** The `why` text says what is true now and what to do. For a decision, it says who decided, on what date, which options were rejected and why. A line that starts with `- ` becomes a bullet, and text in backticks becomes code. The `hints` list names the places to look: files with line numbers, tickets, docs, other artifacts and commands. Hints are HTML.
 
+**Follow-ups.** A follow-up is work someone has to do outside the repo and its code, such as:
+
+- talking to a stakeholder;
+- asking another team or person to change or decide something;
+- raising a point with another component's owners;
+- acting on a side effect in another repo or system.
+
+A link to a change request isn't a follow-up. Asking the request's owner to agree to the request or answer a question about it is one. Put each follow-up in the task's optional `followups` list, never in `why` or `hints`. Write each item in the same markup as `why`. The page shows the list in a blue panel headed "Follow up outside this repo", and a card in the aside links to every task that has follow-ups.
+
 ## 4. Write the page
 
 - **Wording:** read `~/.claude/skills/tidy-prose/SKILL.md` fresh, and apply it to every piece of visible text, including the task text in the script. Write lists to the Lists rules in section 4 of `~/.claude/skills/tidy-page/SKILL.md`. Use the names the project already uses, as the "Reuse existing terms" rules in `~/.claude/skills/tidy-docs/SKILL.md` say.
 - **Title:** give the page a `<title>` of two to four words, such as "SHOP-142 Refund Ledger".
 - **Saved ticks:** set `DOC` to `progress/<ticket key in lower case>`.
-- **Diagram:** follow the Diagram rules in section 3 of `~/.claude/skills/tidy-page/SKILL.md`. Lay the stages out on the template's grid: boxes 150 by 64, the top row at `y=90` with stages 240 apart, and the second row at `y=240`.
-- **Glossary:** follow section 5 of `~/.claude/skills/tidy-page/SKILL.md`. A tasklist has no concept pills, so every `GLOSS` entry has three fields.
+- **Diagram:** the page's diagram is the progress diagram in `~/.claude/skills/diagram/SKILL.md`, and follows that skill's rules. Write `STAGES`, `EDGES`, `REGIONS` and `DIAGRAM_LABEL` in the page data. Lay the stages out on the template's grid: boxes 150 by 64, the top row at `y=90` with stages 270 apart, and the second row at `y=240`.
+- **Glossary:** follow `~/.claude/skills/tooltip/SKILL.md`. A tasklist has no concept pills, so every `GLOSS` entry has three fields.
 - **Companion pages:** list them in `READS`, such as explainers or change requests, with what each one is for.
 
 ## 5. Check, then publish
 
-Run the checks in section 7 of `~/.claude/skills/tidy-page/SKILL.md`, and add these:
+Run the checks in section 7 of `~/.claude/skills/tidy-page/SKILL.md` and in the Check section of `~/.claude/skills/diagram/SKILL.md`, and add these:
 
 - Every task label is unique, and every task's `stage` exists.
 - Every criterion has a task, every stage has a task, and every edge joins two stages.
+- Every follow-up sits in `followups`, and no `why` or `hints` holds one.
 
 Fix what you find in one pass. To publish a new page, follow the Artifact tool's steps for a new artifact. The page declares the `db` capability, so it saves ticks for everyone. Load the `artifact-capabilities` skill before you pass `capabilities`. Use the icon `checklist`.
 
 ## Updating a published tasklist
 
 - **Read, back up and republish** as sections 1 and 7 of `~/.claude/skills/tidy-page/SKILL.md` say. Read before every publish, because another session may have edited the page. After each publish, read the page's data once to confirm the saved ticks are still there.
-- **Mark changes.** Start each paragraph or bullet you add or change in a task's `why` with `[Updated <date>] `, such as `[Updated 4 December] `. The page shows it as an "Updated" pill. A task added after the first publish gets the same mark on its first line. Leave unchanged text unmarked.
+- **Edit the page data.** Change the page data block and the header and footer in the published HTML, and leave the pasted code as it is. To pick up a newer template, move the page's data, header and footer into a fresh copy of `tasklist.src.html` and build it.
+- **Mark changes.** Start each paragraph or bullet you add or change in a task's `why` or `followups` with `[Updated <day> <Month>] `, such as `[Updated 4 December] `. Mark every changed item, even when several share a date. The page doesn't show a pill on each item. It gathers a section's items that share a date into one subpane at the end of that section, labelled once at the top, such as "Updated 4 Dec". A section with updates from several dates gets one subpane per date, newest first. A task added after the first publish gets the same mark on its first line. Leave unchanged text unmarked.
+- **Move follow-ups.** If a task's `why` or `hints` holds a follow-up, move the item into `followups` and delete it from where it was. Mark the moved item only if its wording changes.
 - **Keep labels.** Never rename or delete a task the user may have ticked. If a task is superseded, keep it, set its `scope` to `after-mvp`, and start its `why` with "Superseded on <date>." followed by what replaced it.
 - **Record decisions.** Write each decision into its task's `why`, with who made it and when, and change the task's status to match.
 - **Drop dead history.** Remove text about work that wasn't kept, such as an abandoned first attempt. Keep only what still applies.

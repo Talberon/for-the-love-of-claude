@@ -1,0 +1,145 @@
+<title>SHOP-142 Refund Ledger</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* PASTE: ~/.claude/skills/tidy-page/examples/house-style.css */
+/* PASTE: ~/.claude/skills/diagram/examples/diagram.css */
+
+/* PASTE: ~/.claude/skills/to-tasklist/examples/tasklist.css */
+</style>
+
+<div class="wrap">
+<header>
+  <div class="kicker no-terms">SHOP-142 · Sprint 9 · checkout → ledger</div>
+  <h1>Refund ledger: record every refund in its own table</h1>
+  <p>Tick a task when it's finished. The diagram and the acceptance criteria then update to match. The page saves your ticks, so the ticks are still there the next time you open the page. A task that was already met when this page was written starts ticked. A task labelled <strong>deferrable</strong> may not be needed for the first working version, so decide whether to include it. A task labelled <strong>after MVP</strong> is deferred. Both kinds of task are dimmed until you point at one. <a href="https://example.atlassian.net/browse/SHOP-142">Open the ticket</a>.</p>
+</header>
+
+<div class="bar"><span id="count">0 of 0 tasks done</span><div class="meter" aria-hidden="true"><i id="meterfill"></i></div><span class="sync no-terms" id="sync">Loading saved progress…</span></div>
+
+<figure class="fig">
+  <div class="dwrap"><svg id="flow"></svg></div>
+  <figcaption>Click a stage to jump to its tasks. A stage fills in as its tasks are done, and turns green when all its tasks are done. An arrow turns green when the stages at both ends are complete.</figcaption>
+  <div class="legend no-terms">
+    <span style="--c: var(--done)">already met or done</span>
+    <span style="--c: var(--part)">partly met</span>
+    <span style="--c: var(--todo)">to do</span>
+    <span style="--c: var(--decide)">needs a decision</span>
+    <span style="--c: var(--block)">waiting on another ticket</span>
+  </div>
+</figure>
+
+<div class="cols">
+  <aside>
+    <div class="card">
+      <h2>Acceptance criteria</h2>
+      <ol class="ac" id="aclist"></ol>
+    </div>
+    <div class="card">
+      <h2>Read before you start</h2>
+      <ul class="reads" id="reads"></ul>
+    </div>
+    <div class="card fulist-card" id="fucard" hidden>
+      <h2>Follow up outside this repo</h2>
+      <ul class="fulist" id="fulist"></ul>
+    </div>
+  </aside>
+  <main id="stages"></main>
+</div>
+
+<footer>
+  This page was written on 4 December 2026 from these sources:
+  <ul>
+    <li><code>shop-api</code> <code>main</code> at <code>1a2b3c4</code>;</li>
+    <li><code>refund-service</code> <code>main</code> at <code>5d6e7f8</code>;</li>
+    <li>the tickets SHOP-142 and SHOP-150.</li>
+  </ul>
+  The finance team's export spec is a Google Doc that couldn't be read when this page was written, so the tasks that depend on it are marked as needing a decision. A status of "already met" means the code exists on <code>main</code>, not that the code has run in production.
+</footer>
+</div>
+
+<div id="tip" role="tooltip" hidden></div>
+<div id="gldefs" hidden></div>
+
+<script>
+// ---- Page data. Replace everything in this block for a new ticket; the code below it stays as it is. ----
+
+const DOC = 'progress/shop-142';
+const W = 150, H = 64;
+// Stages are diagram nodes, in the format at the top of ~/.claude/skills/diagram/examples/diagram.js; each is W by H.
+const STAGES = [
+  { id: 'api', name: 'Checkout API', sub: 'POST /refunds', x: 20, y: 90 },
+  { id: 'service', name: 'Refund service', sub: 'recordRefund()', x: 290, y: 90 },
+  { id: 'db', name: 'Ledger table', sub: 'ledger.refunds', x: 560, y: 90 },
+  { id: 'export', name: 'Finance export', sub: 'nightly CSV', x: 830, y: 90 },
+  { id: 'ci', name: 'PR checks', sub: 'migration lint', x: 290, y: 240 },
+];
+// Edges and regions, in the same format.
+const EDGES = [
+  { from: 'api', to: 'service', label: 'refund event' },
+  { from: 'service', to: 'db', label: 'INSERT' },
+  { from: 'db', to: 'export', label: 'reads nightly' },
+  { from: 'ci', to: 'db', label: 'checks each migration' },
+];
+const REGIONS = [{ label: 'PRODUCTION · payments cluster', x: 545, y: 40, w: 455, h: 140 }];
+const DIAGRAM_LABEL = 'The refund pipeline. The checkout API sends each refund to the refund service, which writes it to the ledger table. The finance export reads the ledger. A pull request pipeline checks each migration. Each stage fills in as its tasks are done.';
+const AC = [
+  'Every refund the checkout API accepts is stored once in `ledger.refunds`',
+  'A retried refund request doesn’t create a second row',
+  'The finance export includes refunds',
+  'A pull request that changes the ledger schema runs the migration checks',
+];
+const S = { done: ['already met', 'var(--done)', 'var(--done-soft)'], part: ['partly met', 'var(--part)', 'var(--part-soft)'],
+  todo: ['to do', 'var(--todo)', 'var(--todo-soft)'], decide: ['needs a decision', 'var(--decide)', 'var(--decide-soft)'],
+  block: ['waiting on SHOP-150', 'var(--block)', 'var(--block-soft)'] };
+
+// scope: 'deferrable' (decide whether the MVP needs it) or 'after-mvp' (deferred), with scopeNote saying why.
+// A `why` line that starts with `- ` is a bullet. A line or bullet that starts with `[Updated <day> <Month>] ` moves into that date's subpane.
+// followups: optional list of work someone has to do outside the repo, in the same markup as `why`. The page shows it in its own panel.
+const TASKS = [
+  { id: 'event', stage: 'api', status: 'done', ac: [1], title: 'The checkout API emits a refund event for each accepted refund',
+    why: 'SHOP-120 added the `refund.accepted` event. The event carries these fields:\n- the order id;\n- the amount and currency;\n- an idempotency key from the client.',
+    hints: ['<code>shop-api/src/refunds/emit.ts</code>'] },
+  { id: 'idem', stage: 'service', status: 'decide', ac: [2], title: 'Decide where a retried refund is detected',
+    why: 'Two places could refuse a duplicate: the refund service, or a unique index on the idempotency key.',
+    followups: ['Ask the payments team whether the refund service or the database owns the duplicate rule.'],
+    hints: ['The comment from the payments lead on SHOP-142.'] },
+  { id: 'write', stage: 'service', status: 'part', ac: [1], title: 'Write each refund to the ledger table',
+    why: '`recordRefund()` writes the row, but it doesn’t yet set `currency`.\n[Updated 4 December] The currency column is now required, so the write fails until `recordRefund()` sets it.',
+    hints: ['<code>refund-service/src/record.ts</code>'] },
+  { id: 'table', stage: 'db', status: 'block', ac: [1, 2], title: 'Create the `ledger.refunds` table',
+    why: 'The migration waits on SHOP-150, which adds the `ledger` schema.',
+    followups: ['[Updated 4 December] Ask the SHOP-150 owner for the date the `ledger` schema reaches production.'],
+    hints: ['<a href="https://example.atlassian.net/browse/SHOP-150">SHOP-150</a>'] },
+  { id: 'export-cols', stage: 'export', status: 'todo', ac: [3], scope: 'deferrable', scopeNote: 'Finance can read refunds from the table directly until the export changes.',
+    title: 'Add refunds to the nightly finance export',
+    why: 'The export reads `ledger.payments` only. Add a second query for `ledger.refunds`.',
+    hints: ['<code>refund-service/jobs/export.ts</code>'] },
+  { id: 'lint', stage: 'ci', status: 'todo', ac: [4], scope: 'after-mvp', scopeNote: 'Superseded on 3 December. The shared CI template already lints every migration.',
+    title: 'Add a migration lint step to the pull request pipeline',
+    why: 'Superseded on 3 December. The shared CI template runs the migration lint for every repo, so this ticket needs no step of its own.',
+    hints: ['<code>ci-templates/migrations.yml</code>'] },
+];
+
+const READS = [
+  { title: 'Refund flow explainer', what: 'how a refund moves from checkout to the ledger', url: 'https://claude.ai/artifact/example' },
+  { title: 'ADR 0007', what: 'why refunds get their own table. The ADR is in `docs/adr`', url: '' },
+];
+
+/* Glossary: [term, regex source, definition]. Every occurrence in body text gets a dotted underline and a tooltip. */
+const GLOSS = [
+  ['idempotency key', '\\bidempotency key\\b', 'A value the client sends with a request, so that the server can tell a retry from a new request.'],
+  ['migration', '\\bmigrations?\\b', 'A versioned script that changes a database schema.'],
+  ['ADR', '\\bADRs?\\b', 'Architecture Decision Record. A short document that records one design decision and why it was made.'],
+  ['CI', '\\bCI\\b', 'Continuous integration. The pipeline that builds and tests each change.'],
+  ['MVP', '\\bMVP\\b', 'Minimum viable product. The smallest version of the ticket’s work that does its job.'],
+];
+
+// ---- End of page data. ----
+
+/* PASTE: ~/.claude/skills/tidy-page/examples/text.js */
+/* PASTE: ~/.claude/skills/tidy-page/examples/terms.js */
+/* PASTE: ~/.claude/skills/diagram/examples/diagram.js */
+/* PASTE: ~/.claude/skills/to-tasklist/examples/tasklist.js */
+</script>

@@ -1,0 +1,40 @@
+/* Tutorial quiz: the score bar, the questions, the graded options and the
+   result. Paste it whole and unchanged after house-style.css and
+   study-page.css. quiz.js builds the markup these rules style. */
+
+/* ---- Quiz ---- */
+.qreset {
+  font: inherit; font-size: 0.9rem; line-height: 1.2; min-height: 40px; padding: 6px 14px;
+  border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer;
+}
+.qbar {
+  position: sticky; top: 65px; z-index: 4; background: var(--bg);
+  display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); margin-bottom: 16px;
+}
+.qscore { font: 500 13px var(--mono); color: var(--muted); }
+.qtrack { display: flex; gap: 3px; flex: 1 1 200px; }
+.qtrack span { flex: 1; height: 8px; border-radius: 4px; background: var(--line); }
+.qtrack span.got { background: var(--ok); }
+.qtrack span.missed { background: var(--fail); }
+.qlist { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; counter-reset: q; }
+.qlist li.q { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; scroll-margin-top: 140px; }
+.qq { font-weight: 600; margin: 0 0 10px; }
+.qq::before { counter-increment: q; content: counter(q) ". "; }
+.opts { display: grid; gap: 6px; }
+.opt {
+  display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; align-items: start; width: 100%;
+  text-align: left; padding: 8px 12px; line-height: 1.6; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--fg);
+}
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:disabled { cursor: default; opacity: 1; color: var(--fg); }
+.opt .ql { font: 600 13px var(--mono); color: var(--muted); padding-top: 3px; }
+.opt.right { background: var(--ok-soft); border-color: var(--ok); }
+.opt.wrong { background: var(--fail-soft); border-color: var(--fail); }
+.qexp { margin-top: 10px; font-size: 0.95rem; line-height: 1.7; }
+.qexp p, .qexp ul, .qexp ol { margin: 0 0 6px; }
+.qexp .verdict { font-weight: 600; }
+.qexp .verdict.ok { color: var(--ok); }
+.qexp .verdict.fail { color: var(--fail); }
+.qresult { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-top: 18px; }
+.qresult p { margin: 0; }

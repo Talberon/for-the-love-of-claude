@@ -48,25 +48,20 @@ These rules matter most on this page:
 
 ## 4. Build the page
 
-Load the `artifact-diagramming` skill before drawing. Follow the Artifact tool's page rules for layout, except where the house style differs. The house style wins, including over the Artifact tool's dark-mode guidance.
+The house style wins over the Artifact tool's page rules, including its dark-mode guidance.
 
-The house style lives with the `tidy-page` skill. Read these files before you build, and start from their code rather than writing the style from scratch:
+Start from the template, not from scratch. `~/.claude/skills/tutorial/examples/tutorial.src.html` is a whole tutorial page about an online checkout. Its pasted files handle the tabs, the diagram's drawing and animation, the inspector and the quiz. The diagram files come from the `diagram` skill. You write only the content:
 
-| File | What it holds |
-|---|---|
-| `~/.claude/skills/tidy-page/SKILL.md` | The style rules, in the Look, Tooltips and Concept pills sections, and how to use each file, under Starting snippets |
-| `~/.claude/skills/tidy-page/examples/house-style.css` | The shared tokens, type, spacing, pills, tooltip and status tags. Paste it whole |
-| `~/.claude/skills/tidy-page/examples/study-page.css` | The tabs, article column, concept colours and the animated diagram's nodes and edges |
-| `~/.claude/skills/tidy-page/examples/terms.js` | The code that marks terms and pills, fills pill rows, titles SVG labels and runs the tooltip. Paste it whole |
-| `~/.claude/skills/tidy-page/examples/arrowheads.js` | The diagram's arrowhead markers |
-| `~/.claude/skills/tidy-page/examples/markup.html` | The "In brief" summary with the concept key, a section heading with its pill row, the tooltip container and the page script that marks terms |
+- the masthead, the article and the footer, in the markup;
+- one concept colour line per concept, at the end of the `<style>`;
+- `GLOSS`, `FLOW` and `QUIZ`, in the page data block, whose comments give each format.
 
-The snippets come from a tutorial page about an online checkout. Replace the example concepts, `--c-*` colour pairs and `GLOSS` entries with ones for your subject.
+Build the page as the Building a page section of `~/.claude/skills/tidy-page/SKILL.md` says, and follow its Look and Concept pills sections. Replace every example concept, colour, glossary entry, node, step and question with ones for your subject.
 
 ### 4.1 Page structure
 
-- Use one page with three tabs: Article, Diagram and Quiz. Route the tabs on the hash (`#article`, `#diagram`, `#quiz`) so the reader can link straight to the quiz. Open on Article.
-- Put the Article and the Quiz in the house style's reading column, and the Diagram, with its inspector and outcome table, in the wide column.
+The template has three tabs, Article, Diagram and Quiz, routed on the hash (`#article`, `#diagram`, `#quiz`), so the reader can link straight to the quiz. The page opens on Article.
+
 - Give the page a two-to-four-word title naming the subject, such as "Checkout Payment Flow". Put the explanation in the publish `description`.
 - Make example values that aren't real look realistic. Ids, timestamps, IPs and version strings are typical examples.
 - Put a footer on the page. The footer names the sources and versions you read, and says that the example values are examples.
@@ -76,47 +71,28 @@ The snippets come from a tutorial page about an online checkout. Replace the exa
 - Open with a short "In brief" paragraph that states the whole mechanism in three or four sentences. Follow the paragraph with the concept key from section 4.5.
 - Follow the order the mechanism runs in. Use headings that name what happens ("The cart builds the order"), not generic labels ("Overview"). Under each heading, show the row of concept pills for that section (section 4.5).
 - Cover the failure paths and the defaults that change behaviour, because those are what readers get wrong.
-- Put file names, functions and config keys in `code`. Link each section to its diagram steps ("Steps 5–8").
+- Put file names, functions and config keys in `code`. Link each section to its diagram steps with a `data-go` link, such as "Diagram steps 5–8".
 - End with a short "Sources" line that names the files, versions or commits, and URLs you read.
 
 ### 4.3 Interactive diagram
 
-The diagram shows data and calls moving between systems, so the reader can watch the flow instead of reading it. A static picture with numbered labels isn't enough, whatever the form. Choose the form in this order:
+The diagram shows data and calls moving between systems, so the reader can watch the flow instead of reading it. Draw it to `~/.claude/skills/diagram/SKILL.md`, which this section narrows:
 
-1. **Animated flow diagram (the default).** Draw each system or component as a node placed in space, with edges for the paths calls and data take between nodes. For the current step, animate a packet travelling along the edge from caller to callee, labelled with what the packet carries, such as `POST /evaluation` or `{ decision: true }`. A reply travels back along the same edge in a different style. A failure is a packet that stops partway with a visible break. Nodes light up while they're working. Draw the diagram as inline SVG from a data array in script, and animate with `requestAnimationFrame` or the Web Animations API.
-2. **3D node-based relationship diagram.** Use this form when the subject is more about how many parts connect than about one ordered path, such as a platform's services or a data model. Load three.js from jsDelivr, pinned to `three@0.147.0` (`build/three.min.js`, then `examples/js/controls/OrbitControls.js`), because that version still ships the non-module builds. Let the reader orbit, zoom and reset the view. Draw node labels as HTML overlays positioned from the 3D coordinates each frame, so the labels stay sharp. Stepping works the same way, with packets travelling along the 3D edges.
-3. **State diagram.** Use this form only when the subject really is a set of states and transitions, such as a lifecycle or a protocol state machine. Animate a token moving from state to state.
-
-Every form follows these rules:
-
-- **Layout:** put the diagram on the left and a step inspector on the right. Make the inspector sticky, with its own scroll when the text is long. Below about 1000px wide, stack the inspector under the diagram. Let the diagram scroll sideways in its own box instead of shrinking text below about 11px.
-- **Stepping:** highlight the current step's edge and nodes, keep past edges solid and fade future edges. Put the Prev and Next buttons and a "step n of N" counter at the top of the inspector. The reader can also step with the ← and → keys and by clicking any node or edge. Each step plays its packet animation once when the reader arrives on the step, and a "Replay step" control plays the animation again.
-- **Play mode:** a Play/Pause button runs the whole scenario as a continuous pipeline, with packets moving hop by hop and the inspector following along. Pause stays on the step the reader stopped on. Offer a speed control, such as 0.5×, 1× and 2×.
-- **Reduced motion:** when `prefers-reduced-motion` is set, don't move packets. Show the packet resting at the end of its edge and highlight the edge instead.
-- **Inspector:** for each step, show these parts:
-  - a title;
-  - a pill showing "A → B", "A → B · reply" or "inside A";
-  - the file and function, or the spec section;
-  - two or three short paragraphs;
-  - one code panel with the real payload, snippet or log record crossing that step.
-- **Scenarios:** when the mechanism branches, add a switcher with two to four scenarios, such as success, a policy refusal and a dependency failure. Each scenario changes only the steps that differ. Switching scenario keeps the reader on the same step when that step exists in both scenarios.
-- **Edge labels:** show the current step's label on its packet, and keep the other labels quieter so the moving packet stands out.
-- **Outcome table:** when the scenarios end in different results, add a short table below the diagram, such as one status code per scenario.
-
-The diagram also follows the Diagram rules in the Look section of `~/.claude/skills/tidy-page/SKILL.md`: its palette, arrowheads, edge labels and shaded regions.
+- Choose one of the three step-through forms in the order that skill gives. A static figure isn't enough, whatever the form.
+- The template's Diagram tab holds the `#flow-root` and calls `initFlow(FLOW)`. Write `FLOW` to the skill's step and scenario rules.
+- Link each article section to its diagram steps, as section 4.2 says.
 
 ### 4.4 Quiz (10 questions)
 
 - Each question has four options and exactly one correct answer. Spread the correct answers across A to D.
 - Test the mechanism, not trivia. Good questions ask what happens when something fails, where a value comes from, which component decides, or why two similar cases give different results. Ask at most two questions that only recall a name or number.
 - Make every distractor plausible, an answer that a reader with a common misconception would pick. Don't use "all of the above" or joke options.
-- Grade on click. Lock the question, colour the right and wrong options, and show an explanation of one to three sentences plus a "Revisit:" pointer to the article section or diagram step.
-- Show a sticky score bar with a ten-segment progress track and a "Start over" button. After all ten answers, show a short result line and list the questions to review.
-- Keep answers in page state only. Don't save them to storage.
+- Give each question an explanation of one to three sentences and a `revisit` pointer to the article section or diagram step.
+- The template grades each answer on click, keeps the score bar and the result line, and keeps answers in page state only.
 
 ### 4.5 Terms: tooltips and concept pills
 
-Follow the Tooltips and Concept pills sections of `~/.claude/skills/tidy-page/SKILL.md`. On a tutorial page, those rules apply as follows:
+Follow `~/.claude/skills/tooltip/SKILL.md` and the Concept pills section of `~/.claude/skills/tidy-page/SKILL.md`. On a tutorial page, those rules apply as follows:
 
 - The Article and Diagram tabs get tooltips. The Quiz tab has none, because the quiz tests whether the reader knows the terms.
 - Mark terms in article text and inspector text.
@@ -127,10 +103,10 @@ Follow the Tooltips and Concept pills sections of `~/.claude/skills/tidy-page/SK
 
 Reread every piece of text once against tidy-prose, and look especially at step descriptions and quiz explanations. Then check these points:
 
-- The page's script parses. Extract it to the scratchpad and run `node --check`.
+- The build script reports no problems.
 - Every quiz answer matches the article and the diagram. A quiz that contradicts the page is the worst defect this page can have.
 - Each "Revisit:" pointer names a step or section that exists in the scenario it refers to.
-- Each scenario's steps are numbered consecutively and end with what the caller receives.
+- The diagram passes the Check section of `~/.claude/skills/diagram/SKILL.md`.
 - Every abbreviation in the Article and Diagram tabs has a glossary entry, and every glossary entry is used.
 - No sentence lists three or more items inline, apart from the exceptions in the tidy-page Lists rules.
 - Each major concept has one colour everywhere on the page, and that colour never matches a semantic or accent colour.
@@ -139,7 +115,7 @@ Fix what you find in one pass, then publish.
 
 ## 6. Deliver
 
-Publish with the Artifact tool. Run a `quickstart` with intent `other`, write the HTML to the scratchpad, then publish the file. If the Artifact tool isn't available, write a self-contained `.html` file to the scratchpad and give its absolute path.
+Publish with the Artifact tool. Run a `quickstart` with intent `other`, then publish the `<name>.html` that the build script wrote. If the Artifact tool isn't available, give the absolute path of that file.
 
 In the chat reply, give these parts:
 

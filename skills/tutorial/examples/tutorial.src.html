@@ -1,0 +1,189 @@
+<title>Checkout Payment Flow</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* PASTE: ~/.claude/skills/tidy-page/examples/house-style.css */
+/* PASTE: ~/.claude/skills/tidy-page/examples/study-page.css */
+/* PASTE: ~/.claude/skills/diagram/examples/diagram.css */
+/* PASTE: ~/.claude/skills/diagram/examples/flow.css */
+/* PASTE: ~/.claude/skills/tutorial/examples/tutorial.css */
+
+/* ---- Page data: one line per concept, the full colour and its tint. ---- */
+.pill[data-c="gw"] { --pc: #5a3fb0; --pbg: #ddd4f6; }
+.pill[data-c="order"] { --pc: #1c5ea6; --pbg: #cddff4; }
+.pill[data-c="queue"] { --pc: #8b2c84; --pbg: #f0d0ea; }
+.pill[data-c="worker"] { --pc: #56640c; --pbg: #e0e6b4; }
+.pill[data-c="ledger"] { --pc: #0e6e66; --pbg: #c2e7e1; }
+.pill[data-c="receipt"] { --pc: #44506a; --pbg: #d6dce8; }
+</style>
+
+<header class="masthead">
+  <h1>Checkout payment flow</h1>
+  <p class="sub">How one checkout request becomes a charge, a ledger row and a receipt</p>
+</header>
+<nav class="views" aria-label="Tutorial"></nav>
+
+<main>
+<section class="view" id="article" data-title="Article">
+  <div class="brief">
+    <h2>In brief</h2>
+    <p class="gl">The gateway checks each checkout request and puts the order on a queue. A worker takes the order from the queue, charges the payment and writes the charge to the ledger. Once the ledger records the charge, the customer gets a receipt. A retried request carries the same idempotency key, so the worker never charges twice.</p>
+    <p style="margin-bottom:8px">The page follows six concepts, each with its own colour:</p>
+    <ul class="key">
+      <li><span class="pill" data-c="gw" data-k="Gateway">Gateway</span> receives every checkout request and checks the caller.</li>
+      <li><span class="pill" data-c="order" data-k="Order">Order</span> is one customer purchase, the object every step acts on.</li>
+      <li><span class="pill" data-c="queue" data-k="Queue">Queue</span> holds orders until a worker is free.</li>
+      <li><span class="pill" data-c="worker" data-k="Worker">Worker</span> charges the payment for one order at a time.</li>
+      <li><span class="pill" data-c="ledger" data-k="Ledger">Ledger</span> records every charge and refund, and is never edited.</li>
+      <li><span class="pill" data-c="receipt" data-k="Receipt">Receipt</span> confirms the charge to the customer.</li>
+    </ul>
+  </div>
+
+  <h2 id="s-accept">The gateway accepts the order</h2>
+  <div class="prow" data-row="Gateway,Order,Queue"></div>
+  <p class="steps-link"><a href="#diagram" data-go="ok,1">Diagram steps 1–2</a></p>
+  <div class="gl">
+    <p>The browser sends the order to the gateway as <code>POST /checkout</code>. The gateway checks the session, then puts the order on the queue and answers at once.</p>
+  </div>
+
+  <h2 id="s-charge">The worker charges the card</h2>
+  <div class="prow" data-row="Queue,Worker,Ledger,Receipt"></div>
+  <p class="steps-link"><a href="#diagram" data-go="ok,3">Diagram steps 3–6</a></p>
+  <div class="gl">
+    <p>The worker takes the order from the queue and calls the payment provider. The worker sends the order's idempotency key with the charge, so a retry after a timeout can't charge the card twice. The provider can answer in three ways:</p>
+    <ul>
+      <li>The provider accepts the charge, and the worker writes it to the ledger.</li>
+      <li>The provider declines the card, and the worker marks the order as failed.</li>
+      <li>The provider doesn't answer in time, and the worker retries with the same key.</li>
+    </ul>
+  </div>
+
+  <p class="sources">Sources: <code>shop-api</code> at <code>1a2b3c4</code>, <code>payments-worker</code> at <code>5d6e7f8</code>, and the provider's <a href="https://example.com/docs/idempotency">idempotency docs</a>.</p>
+</section>
+
+<section class="view wide" id="diagram" data-title="Diagram">
+  <div id="flow-root"></div>
+</section>
+
+<section class="view" id="quiz" data-title="Quiz">
+  <div id="quiz-root"></div>
+</section>
+</main>
+
+<footer class="page-foot">This page was written from <code>shop-api</code> at <code>1a2b3c4</code> and <code>payments-worker</code> at <code>5d6e7f8</code>. Order ids, keys and amounts are examples.</footer>
+
+<div id="tip" role="tooltip" hidden></div>
+<div id="gldefs" hidden></div>
+
+<script>
+// ---- Page data. Replace everything in this block; the code below it stays as it is. ----
+
+/* Glossary: [term, regex source, definition, concept id]. Concepts get a
+   concept id that matches a .pill[data-c] line in the page's CSS. */
+const GLOSS = [
+  ['Gateway', '\\b[Gg]ateway\\b', 'The service that receives every checkout request and checks the caller before passing the request on.', 'gw'],
+  ['Order', '\\b[Oo]rders?\\b', 'One customer purchase, with its items, prices and payment details.', 'order'],
+  ['Queue', '\\b[Qq]ueues?\\b', 'A durable list of orders waiting to be processed, so a slow step never blocks the customer.', 'queue'],
+  ['Worker', '\\b[Ww]orkers?\\b', 'A process that takes one order from the queue at a time and charges the payment.', 'worker'],
+  ['Ledger', '\\b[Ll]edger\\b', 'The append-only record of every charge and refund. Nothing in the ledger is ever edited.', 'ledger'],
+  ['Receipt', '\\b[Rr]eceipts?\\b', 'The confirmation the customer gets once the ledger records the charge.', 'receipt'],
+  ['idempotency key', '\\bidempotency keys?\\b', 'A value sent with a request so that a retried request has the same effect as the first one.'],
+];
+
+/* Diagram: the FLOW format at the top of ~/.claude/skills/diagram/examples/flow.js.
+   Keep the layout within about 760px wide, so the diagram fits beside the
+   inspector without scrolling; use more rows rather than more columns. */
+const BASE = [
+  { edge: 'submit', title: 'The browser sends the order', where: '`web/checkout.ts` · `submitOrder()`',
+    text: 'The browser posts the cart to the gateway. The request carries a new idempotency key that the browser keeps for retries.',
+    code: 'POST /checkout\nIdempotency-Key: 7f3c9a2e\n\n{ "cart": "c_81f2", "total": 4200, "currency": "GBP" }' },
+  { edge: 'enqueue', title: 'The gateway queues the order', where: '`shop-api/src/checkout.ts` · `accept()`',
+    text: 'The gateway checks the session, then puts the order on the queue. The gateway doesn\'t wait for the charge.',
+    code: '{ "type": "order.created", "orderId": "ord_5521", "key": "7f3c9a2e" }' },
+  { edge: 'deliver', title: 'The queue hands the order to a worker', where: '`payments-worker/src/consume.ts` · `onMessage()`',
+    text: 'The queue delivers the order to one free worker. The order stays on the queue until the worker acknowledges it.' },
+  { edge: 'charge', title: 'The worker asks the provider to charge the card', where: '`payments-worker/src/charge.ts` · `charge()`',
+    text: 'The worker sends the amount and the order\'s idempotency key. The provider treats a second request with the same key as the first one.',
+    code: 'POST /v1/charges\nIdempotency-Key: 7f3c9a2e\n\n{ "amount": 4200, "currency": "GBP", "source": "card_9d1" }' },
+];
+
+const FLOW = {
+  label: 'The checkout flow. The browser sends the order to the gateway, which queues it. A worker takes the order, charges the payment provider and records the charge in the ledger.',
+  nodes: [
+    { id: 'browser', name: 'Browser', sub: 'checkout page', x: 20, y: 60 },
+    { id: 'gw', name: 'Gateway', sub: 'shop-api', x: 280, y: 60 },
+    { id: 'queue', name: 'Queue', sub: 'orders', x: 540, y: 60 },
+    { id: 'ledger', name: 'Ledger', sub: 'ledger.charges', x: 280, y: 220 },
+    { id: 'worker', name: 'Worker', sub: 'payments-worker', x: 540, y: 220 },
+    { id: 'provider', name: 'Payment provider', sub: 'card network', x: 540, y: 380 },
+  ],
+  regions: [
+    { label: 'SHOP CLUSTER', x: 260, y: 24, w: 440, h: 296 },
+  ],
+  edges: [
+    { id: 'submit', from: 'browser', to: 'gw', label: 'POST /checkout' },
+    { id: 'enqueue', from: 'gw', to: 'queue', label: 'order.created' },
+    { id: 'deliver', from: 'queue', to: 'worker', label: 'order' },
+    { id: 'charge', from: 'worker', to: 'provider', label: 'POST /charges' },
+    { id: 'record', from: 'worker', to: 'ledger', label: 'INSERT charge' },
+  ],
+  scenarios: [
+    { id: 'ok', name: 'Card accepted', outcome: 'Receipt email', tone: 'ok', steps: [
+      ...BASE,
+      { edge: 'charge', reply: true, label: '200 succeeded', title: 'The provider accepts the charge',
+        text: 'The provider charges the card and returns the charge id.', code: '200 OK\n\n{ "id": "ch_3a77", "status": "succeeded" }' },
+      { edge: 'record', title: 'The worker writes the charge to the ledger', where: '`payments-worker/src/ledger.ts` · `record()`',
+        text: 'The worker inserts one row for the charge. The ledger is append-only, so a refund later adds a second row.',
+        code: "INSERT INTO ledger.charges (order_id, charge_id, amount)\nVALUES ('ord_5521', 'ch_3a77', 4200);" },
+      { at: 'worker', title: 'The worker sends the receipt', where: '`payments-worker/src/receipt.ts`',
+        text: 'The worker marks the order as paid and emails the receipt to the customer.' },
+    ] },
+    { id: 'declined', name: 'Card declined', outcome: 'Order marked failed', tone: 'refuse', steps: [
+      ...BASE,
+      { edge: 'charge', reply: true, label: '402 card_declined', title: 'The provider declines the card',
+        text: 'The card issuer refuses the charge. The provider returns the reason.', code: '402 Payment Required\n\n{ "error": "card_declined" }' },
+      { at: 'worker', title: 'The worker marks the order as failed',
+        text: 'The worker writes nothing to the ledger. The worker marks the order as failed, and the customer sees the reason on the order page.' },
+    ] },
+    { id: 'timeout', name: 'Provider times out', outcome: 'Charged once, after a retry', tone: 'ok', steps: [
+      ...BASE.slice(0, 3),
+      { ...BASE[3], fail: true, title: 'The charge request times out',
+        text: 'The provider doesn\'t answer within 10 seconds. The worker can\'t tell whether the card was charged.' },
+      { at: 'worker', title: 'The worker retries with the same key',
+        text: 'The worker sends the charge again with the same idempotency key. The provider returns the first charge rather than making a second one.' },
+    ] },
+  ],
+};
+
+/* Quiz: { q, options: [A, B, C, D], answer: 0-3, why, revisit }.
+   revisit is { text, href: '#section-id' } for an article section, or
+   { text, go: '<scenario id>,<step number>' } for a diagram step.
+   Write 10 questions and spread the answers across A to D. */
+const QUIZ = [
+  { q: 'Why can the worker safely retry a charge after a timeout?',
+    options: ['The provider refunds the first charge automatically', 'The worker checks the ledger before retrying',
+      'The retry carries the same idempotency key, so the provider returns the first charge', 'The gateway blocks the second request'],
+    answer: 2, why: 'The provider treats a request with a key it has seen as the first request, and returns the first charge.',
+    revisit: { text: 'Diagram step 5, Provider times out', go: 'timeout,5' } },
+  { q: 'When does the browser get its answer to `POST /checkout`?',
+    options: ['After the gateway queues the order', 'After the provider charges the card', 'After the ledger records the charge', 'After the receipt is sent'],
+    answer: 0, why: 'The gateway answers as soon as the order is on the queue. The charge happens later, in the worker.',
+    revisit: { text: 'The gateway accepts the order', href: '#s-accept' } },
+];
+
+// ---- End of page data. ----
+
+/* PASTE: ~/.claude/skills/tidy-page/examples/text.js */
+/* PASTE: ~/.claude/skills/tidy-page/examples/terms.js */
+/* PASTE: ~/.claude/skills/tidy-page/examples/views.js */
+/* PASTE: ~/.claude/skills/diagram/examples/diagram.js */
+/* PASTE: ~/.claude/skills/diagram/examples/flow.js */
+/* PASTE: ~/.claude/skills/tutorial/examples/quiz.js */
+
+renderPillRows();
+document.querySelectorAll('#article .gl').forEach(markTerms);
+const flow = initFlow(FLOW);
+initQuiz(QUIZ);
+initViews({ onShow: id => { if (id === 'diagram') flow.shown(); } });
+</script>

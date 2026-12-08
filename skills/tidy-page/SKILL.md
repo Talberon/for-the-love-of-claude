@@ -7,26 +7,42 @@ description: Patch an existing artifact or HTML page so it follows the user's ho
 
 Patch an existing page so it matches the house style. This file and the `examples/` folder define the house style, and the `tutorial` skill builds its pages to the same style. Change how the page looks and reads, never what the page says or does. The page is whatever the user names: a claude.ai artifact link, a page published earlier in this conversation, or a local `.html` file.
 
-## Starting snippets
+## Shared files
 
-Don't rebuild the style from scratch. The `examples/` folder next to this file holds the house style as code. Every house-style page, and every skill that builds one, uses these files:
+Don't rebuild the style or its interactions from scratch. The `examples/` folder next to this file holds them as code, and every house-style page uses these files:
 
-| File | What it holds | How to use it |
+| File | What it holds | Used on |
 |---|---|---|
-| `examples/house-style.css` | The tokens for every colour, font and diagram value, base type and spacing, tinted code, term and pill styles, the tooltip, status tags, reduced motion and narrow-screen rules | Paste it whole and unchanged into the page's `<style>`, then add the page's own rules after it |
-| `examples/terms.js` | The glossary tooltips: marking terms and pills in text, pill rows, `<title>`s for SVG labels, and the accessible tooltip | Paste it whole and unchanged into the page's script, after the page's `GLOSS` |
-| `examples/study-page.css` | Tabs, the article column, the concept key and pill rows, the concept colours, and the animated flow diagram's nodes and edges | Paste it after `house-style.css` on a page with tabs, concept pills or an animated diagram. Replace the example `--c-*` concept colours |
-| `examples/arrowheads.js` | Arrowhead markers coloured from the tokens, for a diagram that script builds | Adapt it to the page's diagram |
-| `examples/markup.html` | The opening summary with the concept key, a section heading with its pill row, the tooltip container, and a page script that defines `GLOSS`, pastes `terms.js` and marks the page | Copy the patterns the page needs |
+| `examples/house-style.css` | The tokens for every colour, font and diagram value, base type and spacing, tinted code, term and pill styles, the tooltip, status tags, reduced motion and narrow-screen rules | Every page |
+| `examples/terms.js` | The glossary tooltips: marking terms and pills in text, pill rows, `<title>`s for SVG labels, notes that open a hidden element's HTML (`data-tip`), and the accessible tooltip | Every page |
+| `examples/study-page.css` | The masthead, view links, views and pager, the article column, the concept key, pill rows, callout and tables, the concept pill rule, and the animated flow diagram's nodes and edges | Pages with views, concept pills or an animated diagram |
+| `examples/text.js` | `esc()`, `inline()` and `blocks()`, which render text from data with `code` spans, bullets and numbered lists | Pages whose script renders text from data |
+| `examples/views.js` | `initViews()`: hash-routed tabs or pages, with view links, an optional pager and deep links to an element inside a view | Pages with tabs or pages |
+| `examples/arrowheads.js` | Arrowhead markers coloured from the tokens, for a diagram that script builds | Pages with a diagram that script builds |
+| `examples/markup.html` | The view links, the opening summary with the concept key, a section heading with its pill row, a note, the tooltip container, and a page script that defines `GLOSS` and marks the page | Pages with concept pills |
 
-The example subject is an online checkout, with six concepts from gateway to receipt. A published page must be one self-contained file, so paste the files in when you write the page. Don't link to them.
+Each file's header comment says what markup and data it needs. The example subject is an online checkout, with six concepts from gateway to receipt.
 
-Read the files you need before you edit the page, then adapt them:
+## Building a page
 
-- **Keep the shared files whole.** Don't edit `house-style.css` or `terms.js` inside a page. If a page needs a different value, override it in the page's own rules after the pasted file. If every page needs the change, change the file in this folder.
+A skill that builds a new page starts from its template, a `<name>.src.html` that holds only the page's content and data. Each `/* PASTE: <path> */` marker in a template stands for one whole file. Build a page in four steps:
+
+1. Copy the template into the scratchpad with `cp`, keeping the `.src.html` name.
+2. Edit the content and the page data block. Leave the markers and the code after the page data as they are.
+3. Run `node ~/.claude/skills/tidy-page/scripts/build.mjs <scratchpad>/<name>.src.html`. The script replaces each marker with its file, writes `<name>.html` beside the source, and checks that every inline script parses. It writes nothing if a file is missing or a script doesn't parse.
+4. Publish `<name>.html`.
+
+The build pastes the files in rather than linking to them, because a published page must be one self-contained file.
+
+## Patching a page
+
+Read the shared files the page needs before you edit it, then adapt them:
+
+- **Keep the shared files whole.** Don't edit a shared file inside a page. If a page needs a different value, override it in the page's own rules after the pasted file. If every page needs the change, change the file in this folder.
+- **Paste, or mark and build.** Paste a shared file in whole, or put its marker in the page and run the build script on a `.src.html` copy.
 - **Keep the page's own structure.** Rename selectors in `study-page.css` and `markup.html` to match the page's elements, ids and class names, rather than renaming the page's elements to match the snippets.
-- **Replace the example content.** The concept ids, the `--c-*` colour pairs and the `GLOSS` entries belong to the example page. Write new ones for the page you're patching.
-- **Merge, don't stack.** Where the page already has tooltip or glossary code, replace that code with `terms.js`, rather than adding a second copy beside it.
+- **Replace the example content.** The concept ids, the concept colour lines and the `GLOSS` entries belong to the example page. Write new ones for the page you're patching.
+- **Merge, don't stack.** Where the page already has tooltip, glossary or routing code, replace that code with `terms.js` or `views.js`, rather than adding a second copy beside it.
 
 ## 1. Get the page and keep the original
 
@@ -112,7 +128,7 @@ A concept pill gives one of the page's major concepts a colour, so the reader ca
 
 Check these points once, fix what you find in one pass, then publish:
 
-- The page's script parses. Extract it and run `node --check`, keeping scratch files in the scratchpad.
+- The page's script parses. The build script checks this. For a page you pasted by hand, extract the script to the scratchpad and run `node --check`.
 - No dark-theme blocks remain, and every colour comes from a token.
 - The pasted `house-style.css` and `terms.js` match the files in `examples/`.
 - No sentence lists three or more items inline, apart from the exceptions in section 4.

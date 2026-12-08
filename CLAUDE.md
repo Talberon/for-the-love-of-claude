@@ -27,7 +27,9 @@ If `~/.claude/skills/<name>` exists but isn't a symlink to this repo, leave it a
 
 ## How the skills fit together
 
-- `tidy-page` owns the house style for HTML pages. `tutorial` and `to-tasklist` paste its files from `examples/`, and `branch-summary` follows its diagram rules.
+- `tidy-page` owns the house style for HTML pages and the code every page shares: styles, text rendering, tooltips and hash-routed views, in `examples/`, and the build script in `scripts/`.
+- `tutorial`, `to-tasklist` and `branch-summary` each keep a template in their own `examples/`, named `<name>.src.html`. A template holds only content and page data, and its `/* PASTE: <path> */` markers stand for shared files. `tidy-page/scripts/build.mjs` replaces the markers and checks the scripts parse.
+- Code that only one skill's pages use lives with that skill, such as `tutorial/examples/quiz.js` and `to-tasklist/examples/tasklist.js`. Code that two or more skills use moves to `tidy-page/examples/`, or to `diagram/examples/` when it draws a diagram.
 - `tooltip` holds the glossary tooltip rules. `tidy-page`, `tutorial`, `to-tasklist` and `branch-summary` follow them, and the tooltip code lives in `tidy-page/examples/terms.js`.
 
 ## When to use a skill

@@ -1,51 +1,50 @@
-/* Study-page furniture, for tutorial pages and other pages with tabs, an
-   article column, concept pills and an animated flow diagram. Paste it after
-   house-style.css. The example subject is an online checkout: the --c-*
-   concept colours are examples for one page, so replace them with one pair
-   per concept on the page you're building or patching. */
+/* Study-page furniture, for pages with views (tabs or pages), an article
+   column or concept pills. Paste it whole and unchanged after
+   house-style.css. views.js builds the view links and pager these rules style.
 
-:root {
-  --c-gw: #5a3fb0;  --c-gw-bg: #ddd4f6;
-  --c-order: #1c5ea6;   --c-order-bg: #cddff4;
-  --c-queue: #8b2c84; --c-queue-bg: #f0d0ea;
-  --c-worker: #56640c;   --c-worker-bg: #e0e6b4;
-  --c-ledger: #0e6e66;  --c-ledger-bg: #c2e7e1;
-  --c-receipt: #44506a; --c-receipt-bg: #d6dce8;
-}
+   The page sets its own concept colours after the pasted files, one line per
+   concept, with the full colour and its tint:
+     .pill[data-c="gw"] { --pc: #5a3fb0; --pbg: #ddd4f6; } */
 
-/* ---- Centred views: reading column and wide column ---- */
-nav.tabs {
+/* ---- Masthead, view links and centred views ---- */
+.masthead { max-width: 1200px; margin: 0 auto; padding-top: 28px; }
+.masthead .sub { color: var(--muted); margin: 0 0 6px; }
+nav.views {
   position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg);
-  display: flex; justify-content: center; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--line);
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--line);
   max-width: 1200px; margin: 0 auto;
 }
-nav.tabs a {
-  text-decoration: none; color: var(--fg); padding: 6px 18px; border-radius: 999px; font-weight: 600;
-  border: 1px solid transparent;
+nav.views a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
+  text-decoration: none; color: var(--fg); border-radius: 999px; font-weight: 600; border: 1px solid transparent;
 }
-nav.tabs a[aria-current="page"] { background: var(--accent); color: var(--panel); }
-nav.tabs a:not([aria-current="page"]):hover { border-color: var(--line); }
-main section.tab { margin: 0 auto; padding-top: 24px; }
-#article, #quiz { max-width: 96ch; }
-#diagram { max-width: 1200px; }
+nav.views a[aria-current="page"] { background: var(--accent); color: var(--panel); }
+nav.views a:not([aria-current="page"]):hover { border-color: var(--line); }
+section.view { margin: 0 auto; padding-top: 24px; max-width: 96ch; }
+section.view.wide { max-width: 1200px; }
+section.view [id] { scroll-margin-top: 84px; }
+.pager { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--line); margin-top: 40px; padding-top: 14px; }
+.pager a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.pager .count { color: var(--muted); font-size: 0.9rem; }
+.page-foot { max-width: 106ch; margin: 40px auto 0; font-size: 0.9rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; line-height: 1.7; }
 
-/* ---- Article furniture: summary box, concept key, pill rows, sources ---- */
+/* ---- Article furniture: summary box, concept key, pill rows, callout, sources ---- */
 .brief { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 22px; margin-bottom: 20px; }
 .brief h2 { margin-top: 0; }
 .key { list-style: none; padding: 0; margin: 0; }
 .key li { margin-bottom: 4px; }
 .prow { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
 .steps-link { font-size: 0.9rem; color: var(--muted); margin: -4px 0 10px; }
+.callout { background: var(--refuse-soft); border-left: 4px solid var(--refuse); border-radius: 8px; padding: 12px 16px; margin: 0 0 16px; }
+.callout p:last-child { margin-bottom: 0; }
 .unverified { background: var(--refuse-soft); padding: 1px 6px; border-radius: 4px; font-size: 0.9em; }
 .sources { font-size: 0.92rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 32px; }
+section.view table { border-collapse: collapse; width: 100%; margin: 0 0 16px; font-size: 0.95rem; line-height: 1.6; }
+section.view th, section.view td { text-align: left; vertical-align: top; padding: 6px 10px; border-bottom: 1px solid var(--line); }
+section.view th { font-weight: 600; }
 
-/* ---- Concept pill colours ---- */
-.pill[data-c="gw"] { background: var(--c-gw-bg); color: var(--c-gw); }
-.pill[data-c="order"] { background: var(--c-order-bg); color: var(--c-order); }
-.pill[data-c="queue"] { background: var(--c-queue-bg); color: var(--c-queue); }
-.pill[data-c="worker"] { background: var(--c-worker-bg); color: var(--c-worker); }
-.pill[data-c="ledger"] { background: var(--c-ledger-bg); color: var(--c-ledger); }
-.pill[data-c="receipt"] { background: var(--c-receipt-bg); color: var(--c-receipt); }
+/* ---- Concept pill colours: each page sets --pc and --pbg per concept ---- */
+.pill[data-c] { background: var(--pbg, var(--accent-soft)); color: var(--pc, var(--accent)); }
 
 /* ---- Animated flow diagram: nodes, edges, packets and regions ---- */
 .dwrap { background: var(--d-bg); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }

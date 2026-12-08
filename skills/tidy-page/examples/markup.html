@@ -1,5 +1,17 @@
 <!-- Markup patterns from a study page that follows every house-style rule.
-     The example subject is an online checkout. Concept names are examples. -->
+     The example subject is an online checkout. Concept names are examples.
+     ~/.claude/skills/tutorial/examples/tutorial.src.html is the whole page. -->
+
+<!-- Concept colours, in the page's <style> after the pasted files: one line per concept. -->
+<style>
+.pill[data-c="gw"] { --pc: #5a3fb0; --pbg: #ddd4f6; }
+.pill[data-c="order"] { --pc: #1c5ea6; --pbg: #cddff4; }
+</style>
+
+<!-- View links and views. views.js fills the nav and shows one view at a time. -->
+<nav class="views" aria-label="Tutorial"></nav>
+<section class="view" id="article" data-title="Article">…</section>
+<section class="view wide" id="diagram" data-title="Diagram">…</section>
 
 <!-- Opening summary with the concept key. renderPillRows() in terms.js wires the key's pills. -->
   <div class="brief">
@@ -17,10 +29,11 @@
   </div>
 
 <!-- A section heading, its row of concept pills, and body text to mark.
-     renderPillRows() fills .prow from data-row, and markTerms() marks terms inside .gl. -->
+     renderPillRows() fills .prow from data-row, and markTerms() marks terms inside .gl.
+     data-go="<scenario id>,<step number>" opens that diagram step on a tutorial page. -->
   <h2 id="s-accept">The gateway accepts the order</h2>
   <div class="prow" data-row="Gateway,Order,Queue"></div>
-  <p class="steps-link"><a href="#diagram" data-go="0,0">Diagram steps 1–3</a></p>
+  <p class="steps-link"><a href="#diagram" data-go="ok,1">Diagram steps 1–3</a></p>
   <div class="gl">
   <p>…body text…</p>
   </div>
@@ -29,7 +42,11 @@
 <div id="tip" role="tooltip" hidden></div>
 <div id="gldefs" hidden></div>
 
-<!-- The page's glossary, then terms.js pasted unchanged, then the calls that mark the page. -->
+<!-- A note: any element with data-tip opens the tooltip with the HTML of the hidden element it names. -->
+<sup class="bug" data-tip="bug-1" aria-label="Likely bug">*</sup>
+<div hidden><div id="bug-1"><b>Likely bug</b>What goes wrong, and when.</div></div>
+
+<!-- The page's glossary, then the pasted files, then the calls that mark the page. -->
 <script>
 const GLOSS = [
   ['Gateway', '\\b[Gg]ateway\\b', 'The service that receives every checkout request and checks the caller before passing the request on.', 'gw'],
@@ -41,9 +58,11 @@ const GLOSS = [
   ['idempotency key', '\\bidempotency keys?\\b', 'A value sent with a request so that a retried request has the same effect as the first one.'],
 ];
 
-/* PASTE: ~/.claude/skills/tidy-page/examples/terms.js, unchanged */
+/* PASTE: ~/.claude/skills/tidy-page/examples/terms.js */
+/* PASTE: ~/.claude/skills/tidy-page/examples/views.js */
 
 renderPillRows();
 document.querySelectorAll('#article .gl').forEach(markTerms);
 titleSvgLabels(document.querySelector('#diagram svg'));
+initViews();
 </script>

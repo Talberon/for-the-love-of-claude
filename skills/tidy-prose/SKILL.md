@@ -23,6 +23,7 @@ Rules in the repo's `AGENTS.md`, `CLAUDE.md` or glossary take precedence over th
 
 - Avoid claudeisms: "robust", "seamless", "leverage", "ensure", "comprehensive", "it's worth noting", "not just X but Y", em-dash asides, and lists of three adjectives.
 - Avoid jargon. Use the glossary's term where one exists.
+- Prefer simple copulas such as "is" or "are" over "serves as", "functionas as", "marks", "represents", and use "has" instead of "boasts", "features", "offers", "presents", etc.
 - Write absolute dates, such as "4 December 2026".
 - Cut small qualifiers such as "a bit", "rather", "quite", "very" and "somewhat".
 - Cut a modifier that repeats its word: "blare loudly", "completely finished", "tall skyscraper".

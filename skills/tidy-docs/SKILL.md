@@ -14,7 +14,9 @@ Load the `tidy-prose` and `amnesia` skills and apply their rules, rather than wo
 ## Describe the current state
 
 - Describe what is true now and leave out history, following the `amnesia` rules.
-- Put planned work only under a heading that says it is planned, such as "Not built yet". Don't mix a plan into a description of what exists.
+- Leave out work that isn't built. The code's own `TODO` comments track it, following the `tidy-comments` rules.
+- If leaving the work out would mislead a reader, such as a documented setting or command that doesn't work yet, state the limit in one line marked `TODO(<ticket>):`, next to the thing it limits. A reader then sees the limit where they would trip on it, and the line is found and removed along with the code's `TODO`.
+- A doc whose purpose is planning, such as a roadmap or a design proposal, describes planned work freely.
 - Check each claim against the code or config it describes. If a claim is no longer true, fix the claim. If you can't tell whether a claim is true, report it rather than guess.
 
 ## State the subject's own behaviour, not exceptions

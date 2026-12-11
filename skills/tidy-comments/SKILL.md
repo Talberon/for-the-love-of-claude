@@ -54,6 +54,13 @@ A doc comment exists to explain code, so it may name code. Where a rule below is
 - Use the repo's existing terms. Don't coin a new name for an idea that already has one.
 - Keep a `TODO` only when the TODO names the future change and links a ticket. A `TODO` is the one place a comment may describe planned work.
 
+## Mark unbuilt work as a TODO
+
+- When a comment says that something isn't built, is a stub or works only for now, turn that part into a `TODO` that names the missing work and links its ticket, such as `TODO(SHOP-142): check the caller's role; until then every caller is allowed.`
+- Put the `TODO` on its own line next to the code that is incomplete. Keep it out of a doc comment, so the doc comment states only what the code does today.
+- Follow the repo's format for a `TODO`, such as a required prefix or ticket style.
+- If you can't tell which ticket covers the work, ask the user rather than leave the ticket out.
+
 ## Reporting
 
 After editing, list these:

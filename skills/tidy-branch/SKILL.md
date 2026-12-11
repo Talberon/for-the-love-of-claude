@@ -13,7 +13,6 @@ These hold for the whole pass, because the developer reviews and commits every c
 
 - **Never commit, stage, rebase or push.** The developer makes every commit. Leave the index alone.
 - **Pause after each chunk.** A chunk is a set of edits that one commit message can describe, such as "drop historical comments in the checkout module". After each chunk, stop and list the files it touched so the developer can stage those exact paths. Wait for them to say continue. Pause even when the pass is unfinished.
-- **Prefix every comment you write with `REPLACEME:`.** This covers new comments and comments you reword. The developer decides the final wording. Deleting a comment needs no marker.
 - **Follow the repo's own rules first.** Read `AGENTS.md` or `CLAUDE.md` and any glossary it points to before editing. Where those rules are stricter or more specific than this skill, they win.
 
 ## 1. Find the scope
@@ -44,7 +43,7 @@ Look for a function the branch added that nearly repeats an existing one, especi
 
 Also look for branches that handle one value specially (`if (id === 'home')`) where a general rule could cover it.
 
-These are design questions, so report them rather than fixing them. For each one, name both functions or code paths and say what differs between them. Then ask the developer whether to merge them or keep both. If they keep both, the reason goes in a `REPLACEME:` comment.
+These are design questions, so report them rather than fixing them. For each one, name both functions or code paths and say what differs between them. Then ask the developer whether to merge them or keep both. If they keep both, write the reason in a comment.
 
 ### Prose is quick to read
 

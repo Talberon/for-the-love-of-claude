@@ -36,11 +36,7 @@ Read every changed hunk and note each problem below. Group the findings into chu
 
 ### Comments state the contract
 
-A comment, TSDoc included, says what the code promises its caller: inputs, outputs, invariants, and why a decision that looks odd is correct. It does not walk through how the code does the work, because the code already says that and the comment will rot when the code changes.
-
-- Delete or rewrite comments that narrate steps ("loop over the items and pick the first one in stock").
-- Delete comments that describe past behaviour or the change itself: "now", "no longer", "previously", "used to", "changed to", "instead of the old X", "fixed". Code states only the current truth. A comment about history misleads the next reader, so deleting it beats rewording it.
-- Keep `TODO` comments that point at a future improvement.
+Load the `tidy-comments` skill and apply its rules to the comments and doc comments on the changed lines, rather than working from memory, because its rules can change. Its scope section doesn't apply here: this skill sets the scope. Keep `TODO` comments that point at a future improvement.
 
 ### Special-case logic needs a justification
 
@@ -52,7 +48,7 @@ These are design questions, so report them rather than fixing them. For each one
 
 ### Prose is quick to read
 
-Apply the `tidy-prose` skill's rules to the text a person reads on the changed lines: comments, docs, READMEs, test names, and log and error messages. Load the `tidy-prose` skill rather than working from memory, because its rules can change.
+Load the `tidy-prose` skill and apply its rules to the text a person reads on the changed lines: docs, READMEs, test names, and log and error messages.
 
 ## 3. Fix one chunk at a time
 

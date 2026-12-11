@@ -20,7 +20,7 @@ Below is a summary of the skills in this repo, in roughly the order in which I u
 | [`tidy-page`](skills/tidy-page/SKILL.md) | Restyles an existing HTML page or artifact to match the tutorial pages, with tidier wording, bullet lists and glossary tooltips. |
 | [`diagram`](skills/diagram/SKILL.md) | Draws diagrams on HTML pages in one style, from animated step-through flows to static figures, with labelled arrows and shaded regions. |
 | [`tooltip`](skills/tooltip/SKILL.md) | Gives every technical term and abbreviation on an HTML page a glossary tooltip that works on hover, keyboard focus and tap. |
-| [`tidy-branch`](skills/tidy-branch/SKILL.md) | Cleans up a branch's changes before review, in chunks the developer commits themselves. |
+| [`tidy-branch`](skills/tidy-branch/SKILL.md) | Cleans up a branch's changes before review, one commit per chunk. `manual` (the default) pauses for you to commit each chunk, and `auto` commits them for you to review at the end. |
 | [`breakdown`](skills/breakdown/SKILL.md) | Splits one long Markdown document into a folder of short pages with a README and a glossary. |
 | [`branch-summary`](skills/branch-summary/SKILL.md) | Writes a five-minute HTML overview of what a branch changes compared with its base branch. |
 | [`pr-review`](skills/pr-review/SKILL.md) | Finds and proves high-impact bugs in a branch's changes, checks the branch against its ticket's acceptance criteria, and lists gaps in those criteria. |

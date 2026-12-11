@@ -1,10 +1,10 @@
 ---
-name: replay
+name: tidy-history
 description: Check a finished branch's commit history against its base and suggest how to split it. Suggests replaying the changes on a new branch with one commit per concept when commits cross conceptual boundaries, and a stacked PR when the branch addresses more than one concept. Use when a feature is complete and committed, and the user asks whether the history is ready for review.
 disable-model-invocation: true
 ---
 
-# Replay
+# Tidy history
 
 Check whether a finished branch's commits split cleanly by concept, so each commit and each PR can be reviewed alone.
 

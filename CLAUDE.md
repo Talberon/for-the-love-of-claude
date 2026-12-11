@@ -39,7 +39,7 @@ If `~/.claude/skills/<name>` exists but isn't a symlink to this repo, leave it a
 - Run `/amnesia` on any text another agent or a new reader will load, such as `CLAUDE.md`, skills, prompts and handoffs.
 - When the user wants to learn about a subject in a codebase, suggest `/tutorial`.
 - When the user wants to plan the work for a Jira ticket, suggest `/to-tasklist`.
-- Once a significant amount of work is done and the user is ready to open a pull request, suggest `/tidy-branch`, `/polish-pass` and `/replay`.
+- Once a significant amount of work is done and the user is ready to open a pull request, suggest `/tidy-staged`, `/tidy-branch` and `/tidy-history`.
 - When the user wants a branch checked for bugs or against its ticket, suggest `/pr-review`.
 - When the user wants an overview of a branch to share, suggest `/branch-summary`.
 - When the user wants to split a long Markdown document into shorter pages, suggest `/breakdown`.

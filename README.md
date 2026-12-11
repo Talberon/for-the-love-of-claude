@@ -14,13 +14,13 @@ Below is a summary of the skills in this repo, in roughly the order in which I u
 | [`tidy-docs`](skills/tidy-docs/SKILL.md) | Makes documentation describe the current state in the reader's terms: no history, no exceptions to rules stated elsewhere, no new names for existing ideas and no implementation details the reader doesn't need. |
 | [`tidy-comments`](skills/tidy-comments/SKILL.md) | Makes code comments state the contract: idiomatic doc comments on public code, no comments on private helpers unless they do something surprising, no restated logic and no examples a refactor would make stale. |
 | [`amnesia`](skills/amnesia/SKILL.md) | Removes history from text, such as reversed decisions, corrections and exceptions to rules, so it states only what is true now. |
-| [`tidy-branch`](skills/tidy-branch/SKILL.md) | Applies `tidy-docs` and `tidy-comments` to the docs and comments in the uncommitted changes, and asks before touching any other file. |
-| [`replay`](skills/replay/SKILL.md) | Checks a finished branch's commits and suggests how to split them into one commit, or one PR, per concept. |
+| [`tidy-staged`](skills/tidy-staged/SKILL.md) | Applies `tidy-docs` and `tidy-comments` to the docs and comments in the uncommitted changes, and asks before touching any other file. |
+| [`tidy-history`](skills/tidy-history/SKILL.md) | Checks a finished branch's commits and suggests how to split them into one commit, or one PR, per concept. |
 | [`tutorial`](skills/tutorial/SKILL.md) | Builds a study page with a short article, a step-through diagram and a 10-question quiz on a subject you name. |
 | [`tidy-page`](skills/tidy-page/SKILL.md) | Restyles an existing HTML page or artifact to match the tutorial pages, with tidier wording, bullet lists and glossary tooltips. |
 | [`diagram`](skills/diagram/SKILL.md) | Draws diagrams on HTML pages in one style, from animated step-through flows to static figures, with labelled arrows and shaded regions. |
 | [`tooltip`](skills/tooltip/SKILL.md) | Gives every technical term and abbreviation on an HTML page a glossary tooltip that works on hover, keyboard focus and tap. |
-| [`polish-pass`](skills/polish-pass/SKILL.md) | Cleans up a branch's changes before review, in chunks the developer commits themselves. |
+| [`tidy-branch`](skills/tidy-branch/SKILL.md) | Cleans up a branch's changes before review, in chunks the developer commits themselves. |
 | [`breakdown`](skills/breakdown/SKILL.md) | Splits one long Markdown document into a folder of short pages with a README and a glossary. |
 | [`branch-summary`](skills/branch-summary/SKILL.md) | Writes a five-minute HTML overview of what a branch changes compared with its base branch. |
 | [`pr-review`](skills/pr-review/SKILL.md) | Finds and proves high-impact bugs in a branch's changes, checks the branch against its ticket's acceptance criteria, and lists gaps in those criteria. |

@@ -1,72 +1,66 @@
 ---
 name: tidy-branch
-description: Tidy the documentation, code comments and variable names in the current project's uncommitted changes, by applying the tidy-docs and tidy-comments rules and renaming single-letter variables in the changed and new files only. Asks before touching any other file, which it does only when a change contradicts documentation elsewhere. Use when the user runs /tidy-branch, or asks to tidy, clean up or review the docs and comments in their uncommitted work or working tree, even if they don't name this skill. Not for committed history (use polish-pass or replay) or for one named file (use tidy-docs or tidy-comments).
+description: Do a cleanup pass over the current branch's changes before review. Fixes comments that describe implementation or history, flags near-duplicate functions and tightens human-facing prose. Use when the user asks to polish, tidy, clean up or do a pass over a branch, or to get one ready for review or a PR, even if they don't name this skill.
 ---
 
 # Tidy branch
 
-Apply the `tidy-docs` and `tidy-comments` rules to the uncommitted changes in the current project. The scope is the files those changes touch, and nothing else. Change only documentation, comments and the names of local variables and parameters, never the code's behaviour.
+Clean up what the current branch changed, in reviewable chunks, so the developer can commit each chunk themselves.
+
+## Working rules
+
+These hold for the whole pass, because the developer reviews and commits every change by hand.
+
+- **Never commit, stage, rebase or push.** The developer makes every commit. Leave the index alone.
+- **Pause after each chunk.** A chunk is a set of edits that one commit message can describe, such as "drop historical comments in the checkout module". After each chunk, stop and list the files it touched so the developer can stage those exact paths. Wait for them to say continue. Pause even when the pass is unfinished.
+- **Prefix every comment you write with `REPLACEME:`.** This covers new comments and comments you reword. The developer decides the final wording. Deleting a comment needs no marker.
+- **Follow the repo's own rules first.** Read `AGENTS.md` or `CLAUDE.md` and any glossary it points to before editing. Where those rules are stricter or more specific than this skill, they win.
 
 ## 1. Find the scope
 
-- Run `git status --porcelain` to list the staged, unstaged and untracked files. Untracked files that `.gitignore` excludes are out of scope.
-- For each modified file, read `git diff HEAD -- <file>` to see which lines changed. A new file is changed in full.
-- Leave out generated files, lockfiles, vendored code and binary files.
-- If nothing is uncommitted, say so and stop.
+The scope is the diff between the current branch and its base. The base is `main` unless the developer names another branch. If a base they name looks wrong, ask before using a different one.
 
-The changed files are the scope. Within a modified file, tidy the lines the change added or edited. Also fix a nearby line in the same file when the change made it wrong, such as a comment above a function whose behaviour changed, or a README paragraph that describes a removed option.
+```bash
+git merge-base <base> HEAD
+git diff <merge-base>...HEAD --stat
+git log --oneline <merge-base>..HEAD
+```
 
-## 2. Load the rules
+Uncommitted edits in the working tree belong to the developer. Read them for context, but leave them out of your chunks unless the developer asks you to include them.
 
-Load the `tidy-docs` and `tidy-comments` skills and read them fresh, because their rules can change. Both skills load `tidy-prose` themselves. Their own scope sections don't apply here: this skill sets the scope.
+Review only the lines the branch added or changed. Leave the rest of each file alone, even when it breaks the same rules. Edits outside the diff make the branch harder to review.
 
-- Apply `tidy-docs` to documentation in the scope: READMEs, guides, files under `docs/`, design docs, changelogs and HTML doc pages.
-- Apply `tidy-comments` to code comments and doc comments in the scope.
-- Leave other text that ships in code alone, such as log messages, error messages and test names, because changing it can break tests or callers. List anything there that breaks the `tidy-prose` rules in the report instead.
+## 2. Review the changed lines
 
-## 3. Name variables
+Read every changed hunk and note each problem below. Group the findings into chunks before you edit anything.
 
-Give each variable and parameter the change adds a name that says what it holds, such as `order` rather than `o`, or `timeout` rather than `t`. This covers function and method parameters, local variables and the parameters of callbacks.
+### Comments state the contract
 
-- Keep a single-letter name only where convention expects one:
-  - a loop index or counter, such as `i`, `j` and `k`;
-  - the item variable of a loop whose body is a few lines, such as `x` in a three-line loop over `items`;
-  - the parameter of a one-line callback, such as `x` in `items.map(x => x.id)`;
-  - a name with a fixed meaning in its field, such as `x` and `y` for coordinates;
-  - a short name the language's style guide prescribes for a specific role.
-- Rename only what the change added or edited. Don't rename an exported or public name, a field, or anything a caller outside the file can see, because that breaks callers. List those in the report instead.
-- Update every use of a renamed variable in its scope, and every doc comment that names it.
-- Follow a stricter naming rule from the repo's `AGENTS.md`, `CLAUDE.md`, style guide or lint config.
+A comment, TSDoc included, says what the code promises its caller: inputs, outputs, invariants, and why a decision that looks odd is correct. It does not walk through how the code does the work, because the code already says that and the comment will rot when the code changes.
 
-## 4. Keep to the scope
+- Delete or rewrite comments that narrate steps ("loop over the items and pick the first one in stock").
+- Delete comments that describe past behaviour or the change itself: "now", "no longer", "previously", "used to", "changed to", "instead of the old X", "fixed". Code states only the current truth. A comment about history misleads the next reader, so deleting it beats rewording it.
+- Keep `TODO` comments that point at a future improvement.
 
-Prefer edits to the changed files. Edit another file only when one of the changes contradicts that file's documentation, such as a README elsewhere that documents a flag the change removed.
+### Special-case logic needs a justification
 
-When you find such a contradiction:
+Look for a function the branch added that nearly repeats an existing one, especially one with a synonym name (`getOrder` beside `fetchOrder`, `isReady` beside `isLoaded`). Search the codebase for the existing function before you call it a duplicate.
 
-1. Stop before editing the other file.
-2. Tell the user which file contradicts which change, and quote the line.
-3. Ask whether they want the scope to grow to that file.
-4. Edit the file only if they agree. Otherwise, list the contradiction in the report.
+Also look for branches that handle one value specially (`if (id === 'home')`) where a general rule could cover it.
 
-Don't edit another file only to tidy it, to rename a term to match the change, or to apply a rule it already breaks. List those in the report instead.
+These are design questions, so report them rather than fixing them. For each one, name both functions or code paths and say what differs between them. Then ask the developer whether to merge them or keep both. If they keep both, the reason goes in a `REPLACEME:` comment.
 
-## 5. Check
+### Prose is quick to read
 
-- Don't stage, commit or revert anything. The user commits the result.
-- If you edited code files, run the project's typecheck or lint if it has a quick one, because some tools parse doc comments.
-- If you renamed a variable, also run the tests of the packages you touched.
-- Reread each edited file's diff once, to confirm every edit touches only docs, comments or the names of local variables and parameters.
+Apply the `tidy-prose` skill's rules to the text a person reads on the changed lines: comments, docs, READMEs, test names, and log and error messages. Load the `tidy-prose` skill rather than working from memory, because its rules can change.
 
-## Report
+## 3. Fix one chunk at a time
 
-Give the parts that the `tidy-docs` and `tidy-comments` Reporting sections ask for, as one list:
+Order the chunks so the mechanical ones come first, such as comment deletions, then prose, then anything that needs a decision. For each chunk:
 
-- the files touched;
-- the public symbols that gained a doc comment, and the comments you deleted, grouped by reason;
-- any rewrite where you were unsure the meaning or the contract survived;
-- any claim you couldn't check against the code;
-- any idea the project names in two ways, and any rule stated elsewhere that a doc showed to be wrong;
-- each contradiction you found in a file outside the scope, and whether the user agreed to widen the scope to it;
-- any log message, error message or test name that breaks the `tidy-prose` rules;
-- the variables you renamed, and any single-letter public name you left for the user.
+1. Make the edits.
+2. Run the cheapest relevant check, such as the package's lint or type check, if the edit touched code.
+3. Report the chunk: a one-line summary, the files touched, and anything you were unsure about.
+4. Stop and wait.
+
+Once the developer has committed every chunk, suggest running the `tidy-history` skill to check whether the commits should be split.

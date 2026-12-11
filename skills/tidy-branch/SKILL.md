@@ -45,7 +45,7 @@ Read every changed hunk and note each problem below. Group the findings into chu
 
 ### Comments state the contract
 
-Load the `tidy-comments` skill and apply its rules to the comments and doc comments on the changed lines, rather than working from memory, because its rules can change. Its scope section doesn't apply here: this skill sets the scope. Keep `TODO` comments that point at a future improvement.
+Load the `tidy-comments` skill and apply its rules to the comments and doc comments on the changed lines, rather than working from memory, because its rules can change. Its scope section doesn't apply here: this skill sets the scope.
 
 ### Special-case logic needs a justification
 

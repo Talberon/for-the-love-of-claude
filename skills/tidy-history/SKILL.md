@@ -1,12 +1,12 @@
 ---
 name: tidy-history
-description: Check a finished branch's commit history against its base and suggest how to split it. Suggests replaying the changes on a new branch with one commit per concept when commits cross conceptual boundaries, and a stacked PR when the branch addresses more than one concept. Use when a feature is complete and committed, and the user asks whether the history is ready for review.
+description: Group everything the current branch changed since it left the default branch into concepts, and suggest a history with one commit per concept, or a stack of PRs when the branch holds more than one concept. Use when the user runs /tidy-history, or a feature is complete and committed and the user asks whether its history is ready for review. Not for cleaning up the changes themselves (use tidy-branch or tidy-staged).
 disable-model-invocation: true
 ---
 
 # Tidy history
 
-Check whether a finished branch's commits split cleanly by concept, so each commit and each PR can be reviewed alone.
+Group the branch's diff by concept, so each commit and each PR can be reviewed alone.
 
 ## Working rules
 
@@ -15,22 +15,29 @@ Check whether a finished branch's commits split cleanly by concept, so each comm
 
 ## 1. Find the scope
 
-The base is `main` unless the developer names another branch. If a base they name looks wrong, ask before using a different one.
+The base is the default branch: the branch `origin/HEAD` points to, or `main` if there's no remote. If the developer names another base and it looks wrong, ask before using it.
 
 ```bash
+git symbolic-ref --short refs/remotes/origin/HEAD   # e.g. origin/main
 git merge-base <base> HEAD
-git log --reverse --stat <merge-base>..HEAD
+git diff <merge-base>...HEAD
+git log --reverse --oneline <merge-base>..HEAD
 ```
 
-Read the diff of any commit whose message and file list do not make its concept clear.
+The scope is the diff from the merge base to `HEAD`. Group that diff, not the existing commits: a concept may be spread over several commits, and one commit may hold several concepts. Read the commit messages only for what they say about intent.
 
 ## 2. Name the concepts
 
-List the concepts the branch addresses, such as a bug fix, a refactor, a new feature or a docs change. A concept is a change one commit message can describe without "and".
+List the concepts the diff addresses, such as a bug fix, a refactor, a new feature or a docs change. A concept is a change one commit message can describe without "and".
 
-## 3. Check the history
+Assign every hunk to one concept. When a hunk serves two, say which lines go where, or name the concept it can't be split from.
 
-- **A commit that crosses concepts**, such as a bug fix mixed with an unrelated rename. Suggest replaying the changes on a new branch with one commit per concept. List the commits in order, and the files or hunks that go in each.
-- **More than one concept on the branch.** Suggest a stacked PR: one branch per concept, each based on the one before. List the branches in order and the commits on each.
+## 3. Suggest the history
 
-If every commit holds one concept and the branch holds one concept, say the history is ready for review and stop.
+Order the concepts so each one builds only on those before it, such as a refactor before the feature that uses it.
+
+- **One concept.** If the existing commits already hold it cleanly, say the history is ready for review and stop. Otherwise, suggest squashing it into one commit, with a message.
+- **More than one concept.** Suggest replaying the diff on a new branch with one commit per concept. For each commit, give the message and the files or hunks it holds.
+- **Concepts a reviewer would judge separately**, such as an unrelated bug fix beside a feature. Suggest a stack of PRs: one branch per concept, each based on the one before. List the branches in order and the commits on each.
+
+If the developer asks you to carry out the suggestion, build the new branches from the merge base. Leave the current branch untouched for the developer to compare against.

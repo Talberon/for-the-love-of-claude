@@ -15,7 +15,7 @@ Below is a summary of the skills in this repo, in roughly the order in which I u
 | [`tidy-comments`](skills/tidy-comments/SKILL.md) | Makes code comments state the contract: idiomatic doc comments on public code, no comments on private helpers unless they do something surprising, no restated logic and no examples a refactor would make stale. |
 | [`amnesia`](skills/amnesia/SKILL.md) | Removes history from text, such as reversed decisions, corrections and exceptions to rules, so it states only what is true now. |
 | [`tidy-staged`](skills/tidy-staged/SKILL.md) | Applies `tidy-docs` and `tidy-comments` to the docs and comments in the uncommitted changes, and asks before touching any other file. |
-| [`tidy-history`](skills/tidy-history/SKILL.md) | Groups a finished branch's changes by concept and suggests one commit, or one PR, per concept. |
+| [`tidy-history`](skills/tidy-history/SKILL.md) | Groups a finished branch's changes by concept and replays them on the same branch with one commit, or one PR, per concept, keeping the original on a backup branch. `manual` (the default) pauses for you to commit each one, and `auto` commits them for you to review at the end. |
 | [`tutorial`](skills/tutorial/SKILL.md) | Builds a study page with a short article, a step-through diagram and a 10-question quiz on a subject you name. |
 | [`tidy-page`](skills/tidy-page/SKILL.md) | Restyles an existing HTML page or artifact to match the tutorial pages, with tidier wording, bullet lists and glossary tooltips. |
 | [`diagram`](skills/diagram/SKILL.md) | Draws diagrams on HTML pages in one style, from animated step-through flows to static figures, with labelled arrows and shaded regions. |

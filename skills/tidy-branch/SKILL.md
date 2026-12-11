@@ -6,13 +6,13 @@ argument-hint: "[manual|auto]"
 
 # Tidy branch
 
-Clean up what the current branch changed since it left the default branch, in chunks that one commit each can describe.
+Clean up what the current branch changed since it left the default branch, in chunks that one commit each can describe, such as "drop historical comments in the checkout module".
 
 ## Mode
 
 The argument picks the mode. With no argument, or one other than `auto`, the mode is `manual`.
 
-- **`manual`**: after each chunk, stop and list the files it touched, so the developer can stage those exact paths and commit them. Wait for them to say continue.
+- **`manual`**: after each chunk, stop and list the files it touched, so the developer can stage those exact paths and commit them. Wait for them to say continue. Don't run a second chunk before the developer commits the first.
 - **`auto`**: commit each chunk yourself and go straight on to the next. The developer reviews the whole result at the end.
 
 ## Working rules

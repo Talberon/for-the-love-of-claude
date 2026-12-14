@@ -41,7 +41,8 @@ Rules in the repo's `AGENTS.md`, `CLAUDE.md` or glossary take precedence over th
 - Write each instruction as a command, one per sentence.
 - Put a condition before the instruction it controls.
 - Don't write "X, so Y" to claim a consequence. Keep the half the reader needs, or split it, and replace "never" or "always" with the real condition.
-- Repeat the noun instead of "it", "this", "the former" or "the latter" when the reader would have to look back.
+- Negate the verb, not its object: "doesn't write a row", not "writes no row".
+- Repeat the noun instead of any word that points back to an earlier sentence, such as "it", "this", "both", "neither", "each" or "the former".
 
 ## Reporting
 

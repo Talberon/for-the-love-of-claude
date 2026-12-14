@@ -75,7 +75,12 @@ A `done` task starts ticked.
 - raising a point with another component's owners;
 - acting on a side effect in another repo or system.
 
-A link to a change request isn't a follow-up. Asking the request's owner to agree to the request or answer a question about it is one. Put each follow-up in the task's optional `followups` list, never in `why` or `hints`. Write each item in the same markup as `why`. The page shows the list in a blue panel headed "Follow up outside this repo", and a card in the aside links to every task that has follow-ups.
+A link to a change request isn't a follow-up. Asking the request's owner to agree to the request or answer a question about it is one. Put each follow-up in the task's optional `followups` list, never in `why` or `hints`. Write each item as `{ party, text }`:
+
+- `party` names who acts: a person, a team, a repo's owners, or another ticket and its developer, such as "Payments team" or "SHOP-150 owner". Use one name for each party across the page.
+- `text` is the work, in the same markup as `why`.
+
+List every party in `PARTIES` in the page data, most involved first. The page shows a task's follow-ups in a blue panel headed "Follow up outside this repo", each item led by its party. A card in the aside lists the tasks with follow-ups under each party, in `PARTIES` order, so a task with two parties appears under both.
 
 ## 4. Write the page
 
@@ -93,6 +98,7 @@ Run the checks in section 7 of `~/.claude/skills/tidy-page/SKILL.md` and in the 
 - Every task label is unique, and every task's `stage` exists.
 - Every criterion has a task, every stage has a task, and every edge joins two stages.
 - Every follow-up sits in `followups`, and no `why` or `hints` holds one.
+- Every follow-up has a `party`, and every party is in `PARTIES`.
 
 Fix what you find in one pass. To publish a new page, follow the Artifact tool's steps for a new artifact. The page declares the `db` capability, so it saves ticks for everyone. Load the `artifact-capabilities` skill before you pass `capabilities`. Use the icon `checklist`.
 
@@ -102,6 +108,7 @@ Fix what you find in one pass. To publish a new page, follow the Artifact tool's
 - **Edit the page data.** Change the page data block and the header and footer in the published HTML, and leave the pasted code as it is. To pick up a newer template, move the page's data, header and footer into a fresh copy of `tasklist.src.html` and build it.
 - **Mark changes.** Start each paragraph or bullet you add or change in a task's `why` or `followups` with `[Updated <day> <Month>] `, such as `[Updated 4 December] `. Mark every changed item, even when several share a date. The page doesn't show a pill on each item. It gathers a section's items that share a date into one subpane at the end of that section, labelled once at the top, such as "Updated 4 Dec". A section with updates from several dates gets one subpane per date, newest first. A task added after the first publish gets the same mark on its first line. Leave unchanged text unmarked.
 - **Move follow-ups.** If a task's `why` or `hints` holds a follow-up, move the item into `followups` and delete it from where it was. Mark the moved item only if its wording changes.
+- **Give follow-ups a party.** If a page has follow-ups written as plain strings, turn each into `{ party, text }`, add `PARTIES`, and pick up the newer template so the aside groups them. Adding a party doesn't change the wording, so it needs no mark.
 - **Keep labels.** Never rename or delete a task the user may have ticked. If a task is superseded, keep it, set its `scope` to `after-mvp`, and start its `why` with "Superseded on <date>." followed by what replaced it.
 - **Record decisions.** Write each decision into its task's `why`, with who made it and when, and change the task's status to match.
 - **Drop dead history.** Remove text about work that wasn't kept, such as an abandoned first attempt. Keep only what still applies.

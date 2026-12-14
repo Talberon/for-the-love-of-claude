@@ -78,4 +78,7 @@ section.stage.flash { animation: flash 1.2s; }
 .fulist-card { background: var(--fu-bg); border-color: var(--fu-line); }
 .fulist { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; }
 .fulist a { color: var(--fu-ink); font-weight: 500; }
+/* The aside groups the tasks with follow-ups under the party who acts. */
+.fulist .fu-party { list-style: none; margin-left: -18px; }
+.fulist .fu-party ul { padding-left: 18px; margin: 2px 0 8px; }
 footer { font-size: 12px; color: var(--muted); max-width: 96ch; line-height: 1.7; }

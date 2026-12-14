@@ -74,9 +74,11 @@ const scopePill = t => !t.scope ? '' : t.scope === 'after-mvp'
   ? '<span class="tag st" style="--c:var(--todo);--bgc:var(--todo-soft)" title="Deferred until after the MVP">after MVP</span>'
   : '<span class="tag st" style="--c:var(--decide);--bgc:var(--decide-soft)" title="Decide whether the MVP needs this task">deferrable</span>';
 const scopeNote = t => t.scope ? `<p><strong>${t.scope === 'after-mvp' ? 'After the MVP.' : 'Deferrable.'}</strong> ${md(t.scopeNote || '')}</p>` : '';
-const fuList = items => items.length ? `<ul>${items.map(f => `<li>${md(f.text)}</li>`).join('')}</ul>` : '';
+// Each follow-up is { party, text }; a plain string, from an older page, has no party.
+const fuItem = f => typeof f === 'string' ? { text: f } : f;
+const fuList = items => items.length ? `<ul>${items.map(f => `<li>${f.party ? `<strong>${esc(f.party)}:</strong> ` : ''}${md(f.text)}</li>`).join('')}</ul>` : '';
 const followups = t => { if (!t.followups?.length) return '';
-  const { plain, groups } = byUpd(t.followups.map(text => ({ text })));
+  const { plain, groups } = byUpd(t.followups.map(fuItem));
   return `<div class="followups"><h3>Follow up outside this repo</h3>${fuList(plain)}${updPanes(groups, fuList)}</div>`; };
 
 function buildTasks() {
@@ -100,9 +102,14 @@ function buildTasks() {
   }
   const acl = document.getElementById('aclist');
   AC.forEach((txt, i) => { const li = document.createElement('li'); li.id = 'ac-' + (i + 1); li.innerHTML = `<span class="dot no-terms">${i + 1}</span><span class="txt">${md(txt)}</span>`; acl.appendChild(li); });
-  const fu = TASKS.filter(t => t.followups?.length);
-  document.getElementById('fulist').innerHTML = fu.map(t => `<li><a href="#task-${t.id}">${md(t.title)}</a></li>`).join('');
-  document.getElementById('fucard').hidden = !fu.length;
+  // The aside lists the tasks with follow-ups under each party, in PARTIES order, then any party PARTIES leaves out.
+  const fuItems = TASKS.flatMap(t => (t.followups || []).map(f => ({ task: t, party: fuItem(f).party || 'Others' })));
+  const order = typeof PARTIES === 'undefined' ? [] : PARTIES;
+  document.getElementById('fulist').innerHTML = [...new Set([...order, ...fuItems.map(f => f.party)])].map(party => {
+    const tasks = [...new Set(fuItems.filter(f => f.party === party).map(f => f.task))];
+    return tasks.length ? `<li class="fu-party"><strong>${esc(party)}</strong><ul>${tasks.map(t => `<li><a href="#task-${t.id}">${md(t.title)}</a></li>`).join('')}</ul></li>` : '';
+  }).join('');
+  document.getElementById('fucard').hidden = !fuItems.length;
 }
 
 function renderReads() {

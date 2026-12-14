@@ -41,7 +41,7 @@
       <ul class="reads" id="reads"></ul>
     </div>
     <div class="card fulist-card" id="fucard" hidden>
-      <h2>Follow up outside this repo</h2>
+      <h2>Follow up outside this repo, by who acts</h2>
       <ul class="fulist" id="fulist"></ul>
     </div>
   </aside>
@@ -96,21 +96,22 @@ const S = { done: ['already met', 'var(--done)', 'var(--done-soft)'], part: ['pa
 
 // scope: 'deferrable' (decide whether the MVP needs it) or 'after-mvp' (deferred), with scopeNote saying why.
 // A `why` line that starts with `- ` is a bullet. A line or bullet that starts with `[Updated <day> <Month>] ` moves into that date's subpane.
-// followups: optional list of work someone has to do outside the repo, in the same markup as `why`. The page shows it in its own panel.
+// followups: optional list of { party, text }: work someone has to do outside the repo. party names who acts and is one of PARTIES; text is in the same markup as `why`.
+// The page shows the list in its own panel, and the aside lists the task under each of its parties.
 const TASKS = [
   { id: 'event', stage: 'api', status: 'done', ac: [1], title: 'The checkout API emits a refund event for each accepted refund',
     why: 'SHOP-120 added the `refund.accepted` event. The event carries these fields:\n- the order id;\n- the amount and currency;\n- an idempotency key from the client.',
     hints: ['<code>shop-api/src/refunds/emit.ts</code>'] },
   { id: 'idem', stage: 'service', status: 'decide', ac: [2], title: 'Decide where a retried refund is detected',
     why: 'Two places could refuse a duplicate: the refund service, or a unique index on the idempotency key.',
-    followups: ['Ask the payments team whether the refund service or the database owns the duplicate rule.'],
+    followups: [{ party: 'Payments team', text: 'Ask the payments team whether the refund service or the database owns the duplicate rule.' }],
     hints: ['The comment from the payments lead on SHOP-142.'] },
   { id: 'write', stage: 'service', status: 'part', ac: [1], title: 'Write each refund to the ledger table',
     why: '`recordRefund()` writes the row, but it doesn’t yet set `currency`.\n[Updated 4 December] The currency column is now required, so the write fails until `recordRefund()` sets it.',
     hints: ['<code>refund-service/src/record.ts</code>'] },
   { id: 'table', stage: 'db', status: 'block', ac: [1, 2], title: 'Create the `ledger.refunds` table',
     why: 'The migration waits on SHOP-150, which adds the `ledger` schema.',
-    followups: ['[Updated 4 December] Ask the SHOP-150 owner for the date the `ledger` schema reaches production.'],
+    followups: [{ party: 'SHOP-150 owner', text: '[Updated 4 December] Ask the SHOP-150 owner for the date the `ledger` schema reaches production.' }],
     hints: ['<a href="https://example.atlassian.net/browse/SHOP-150">SHOP-150</a>'] },
   { id: 'export-cols', stage: 'export', status: 'todo', ac: [3], scope: 'deferrable', scopeNote: 'Finance can read refunds from the table directly until the export changes.',
     title: 'Add refunds to the nightly finance export',
@@ -121,6 +122,9 @@ const TASKS = [
     why: 'Superseded on 3 December. The shared CI template runs the migration lint for every repo, so this ticket needs no step of its own.',
     hints: ['<code>ci-templates/migrations.yml</code>'] },
 ];
+
+// The parties who act on follow-ups, in the order the aside lists them.
+const PARTIES = ['Payments team', 'SHOP-150 owner'];
 
 const READS = [
   { title: 'Refund flow explainer', what: 'how a refund moves from checkout to the ledger', url: 'https://claude.ai/artifact/example' },

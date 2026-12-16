@@ -91,7 +91,7 @@ function buildTasks() {
       const [label, c, bgc] = S[t.status];
       const div = document.createElement('div');
       div.className = 'task' + (t.scope === 'after-mvp' ? ' later' : t.scope ? ' deferrable' : ''); div.id = 'task-' + t.id; div.style.setProperty('--c', c);
-      div.innerHTML = `<input type="checkbox" id="cb-${t.id}">
+      div.innerHTML = `<input type="checkbox" id="cb-${t.id}" autocomplete="off">
         <label class="title" for="cb-${t.id}">${md(t.title)}</label>
         <div class="meta"><code class="slug" title="Label for this task">${t.id}</code><span class="tag st" style="--c:${c};--bgc:${bgc}">${label}</span><span class="acref no-terms">criteria ${t.ac.join(', ')}</span>${scopePill(t)}</div>
         <details><summary>Why, and where to look</summary><div class="body">${scopeNote(t)}${whyHtml(t.why)}${followups(t)}<ul>${t.hints.map(h => `<li>${h}</li>`).join('')}</ul></div></details>`;
@@ -159,6 +159,8 @@ buildDiagram(); buildTasks(); renderReads();
 markTerms(document.querySelector('.wrap'));
 try { const local = JSON.parse(localStorage.getItem(DOC) || 'null'); if (local) checked = { ...checked, ...local }; } catch (e) {}
 update();
+// A browser that restores form state on reload or back-navigation overwrites the boxes after this script runs, so redraw them from the saved ticks.
+window.addEventListener('pageshow', update);
 setSync('Saved in this browser');
 
 (async () => {
@@ -167,12 +169,12 @@ setSync('Saved in this browser');
   dbRef = db.doc(DOC);
   const timer = setTimeout(() => setSync('The saved progress can’t be loaded yet'), 10000);
   dbRef.onSnapshot(snap => {
-    if (!snap.fromCache) clearTimeout(timer);
+    if (!snap.metadata?.fromCache) clearTimeout(timer);
     const data = snap.exists ? snap.data() : null;
     if (data && data.checked && typeof data.checked === 'object') {
       for (const t of TASKS) if (typeof data.checked[t.id] === 'boolean') checked[t.id] = data.checked[t.id];
       update();
     }
-    setSync(snap.hasPendingWrites ? 'Saving…' : 'Saved');
+    setSync(snap.metadata?.hasPendingWrites ? 'Saving…' : 'Saved');
   }, () => { clearTimeout(timer); setSync('Saved in this browser only'); });
 })();

@@ -1,6 +1,6 @@
 ---
 name: tutorial
-description: Build a study page for a subject the user names. One private HTML artifact holds a five-minute article, an interactive step-through diagram and a 10-question multiple-choice quiz, all written to the user's tidy-prose rules. Use when the user runs /tutorial, or asks to learn, study or be taught a subject, or wants an explainer with a diagram and a quiz, such as "teach me how X works" or "help me understand the flow of Y". Not for summarizing a branch (use branch-summary) or for one-off questions answered in chat. The skill runs in a subagent that can't see the conversation, so pass the subject, the worked example and anything the page must reflect, such as uncommitted changes, in the argument.
+description: Build a study page for a subject the user names. One private HTML artifact holds an interactive step-through diagram, a five-minute article and a 10-question multiple-choice quiz, all written to the user's tidy-prose rules. Use when the user runs /tutorial, or asks to learn, study or be taught a subject, or wants an explainer with a diagram and a quiz, such as "teach me how X works" or "help me understand the flow of Y". Not for summarizing a branch (use branch-summary) or for one-off questions answered in chat. The skill runs in a subagent that can't see the conversation, so pass the subject, the worked example and anything the page must reflect, such as uncommitted changes, in the argument.
 context: fork
 agent: general-purpose
 background: false
@@ -10,8 +10,8 @@ background: false
 
 Make one page that teaches a single subject well enough that the reader can pass a quiz on it. The page has three tabs, and each tab has its own job:
 
-1. **Article.** The reader learns the mechanism in five minutes or less, one short page at a time.
-2. **Diagram.** The reader walks the mechanism one step at a time and sees what crosses each boundary.
+1. **Diagram.** The reader walks the mechanism one step at a time and sees what crosses each boundary. It comes first, so the reader has a picture of the whole mechanism before reading about its parts.
+2. **Article.** The reader learns the mechanism in five minutes or less, one short page at a time.
 3. **Quiz.** The reader checks their understanding, and each wrong answer points back to the part to reread.
 
 The subject is the skill's argument. A subject can be code in the current workspace ("how `checkout()` reaches the payment gateway"), a system or protocol ("OAuth 2.0 authorization code flow") or a general topic.
@@ -60,7 +60,7 @@ Build the page as the Building a page section of `~/.claude/skills/tidy-page/SKI
 
 ### 4.1 Page structure
 
-The template has three tabs, Article, Diagram and Quiz, routed on the hash (`#article`, `#diagram`, `#quiz`), so the reader can link straight to the quiz. The page opens on Article.
+The template has three tabs, Diagram, Article and Quiz, routed on the hash (`#diagram`, `#article`, `#quiz`), so the reader can link straight to the quiz. The page opens on Diagram.
 
 - Give the page a two-to-four-word title naming the subject, such as "Checkout Payment Flow". Put the explanation in the publish `description`.
 - Make example values that aren't real look realistic. Ids, timestamps, IPs and version strings are typical examples.
@@ -86,6 +86,7 @@ The diagram shows data and calls moving between systems, so the reader can watch
 - Choose one of the three step-through forms in the order that skill gives. A static figure isn't enough, whatever the form.
 - The template's Diagram tab holds the `#flow-root` and calls `initFlow(FLOW)`. Write `FLOW` to the skill's step and scenario rules.
 - Link each article section to its diagram steps, as section 4.2 says.
+- Write the step labels and inspector text for a reader who hasn't read the article yet. Explain each term at its first use, or rely on its tooltip.
 
 ### 4.4 Quiz (10 questions)
 

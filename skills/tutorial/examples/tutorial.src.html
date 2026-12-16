@@ -26,6 +26,8 @@
 
 <main>
 <section class="view" id="article" data-title="Article">
+  <!-- One .apage per article page: the brief, then one page per heading. data-title names the page in the page row and the pager. -->
+  <div class="apage" id="p-brief" data-title="In brief">
   <div class="brief">
     <h2>In brief</h2>
     <p class="gl">The gateway checks each checkout request and puts the order on a queue. A worker takes the order from the queue, charges the payment and writes the charge to the ledger. Once the ledger records the charge, the customer gets a receipt. A retried request carries the same idempotency key, so the worker never charges twice.</p>
@@ -39,14 +41,18 @@
       <li><span class="pill" data-c="receipt" data-k="Receipt">Receipt</span> confirms the charge to the customer.</li>
     </ul>
   </div>
+  </div>
 
+  <div class="apage" id="p-accept" data-title="Accepting the order">
   <h2 id="s-accept">The gateway accepts the order</h2>
   <div class="prow" data-row="Gateway,Order,Queue"></div>
   <p class="steps-link"><a href="#diagram" data-go="ok,1">Diagram steps 1–2</a></p>
   <div class="gl">
     <p>The browser sends the order to the gateway as <code>POST /checkout</code>. The gateway checks the session, then puts the order on the queue and answers at once.</p>
   </div>
+  </div>
 
+  <div class="apage" id="p-charge" data-title="Charging the card">
   <h2 id="s-charge">The worker charges the card</h2>
   <div class="prow" data-row="Queue,Worker,Ledger,Receipt"></div>
   <p class="steps-link"><a href="#diagram" data-go="ok,3">Diagram steps 3–6</a></p>
@@ -60,6 +66,7 @@
   </div>
 
   <p class="sources">Sources: <code>shop-api</code> at <code>1a2b3c4</code>, <code>payments-worker</code> at <code>5d6e7f8</code>, and the provider's <a href="https://example.com/docs/idempotency">idempotency docs</a>.</p>
+  </div>
 </section>
 
 <section class="view wide" id="diagram" data-title="Diagram">
@@ -177,6 +184,7 @@ const QUIZ = [
 /* PASTE: ~/.claude/skills/tidy-page/examples/text.js */
 /* PASTE: ~/.claude/skills/tidy-page/examples/terms.js */
 /* PASTE: ~/.claude/skills/tidy-page/examples/views.js */
+/* PASTE: ~/.claude/skills/tutorial/examples/pages.js */
 /* PASTE: ~/.claude/skills/diagram/examples/diagram.js */
 /* PASTE: ~/.claude/skills/diagram/examples/flow.js */
 /* PASTE: ~/.claude/skills/tutorial/examples/quiz.js */
@@ -185,5 +193,6 @@ renderPillRows();
 document.querySelectorAll('#article .gl').forEach(markTerms);
 const flow = initFlow(FLOW);
 initQuiz(QUIZ);
+initArticlePages();
 initViews({ onShow: id => { if (id === 'diagram') flow.shown(); } });
 </script>

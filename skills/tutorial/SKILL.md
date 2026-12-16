@@ -10,7 +10,7 @@ background: false
 
 Make one page that teaches a single subject well enough that the reader can pass a quiz on it. The page has three tabs, and each tab has its own job:
 
-1. **Article.** The reader learns the mechanism in five minutes or less.
+1. **Article.** The reader learns the mechanism in five minutes or less, one short page at a time.
 2. **Diagram.** The reader walks the mechanism one step at a time and sees what crosses each boundary.
 3. **Quiz.** The reader checks their understanding, and each wrong answer points back to the part to reread.
 
@@ -50,9 +50,9 @@ These rules matter most on this page:
 
 The house style wins over the Artifact tool's page rules, including its dark-mode guidance.
 
-Start from the template, not from scratch. `~/.claude/skills/tutorial/examples/tutorial.src.html` is a whole tutorial page about an online checkout. Its pasted files handle the tabs, the diagram's drawing and animation, the inspector and the quiz. The diagram files come from the `diagram` skill. You write only the content:
+Start from the template, not from scratch. `~/.claude/skills/tutorial/examples/tutorial.src.html` is a whole tutorial page about an online checkout. Its pasted files handle the tabs, the article's pages, the diagram's drawing and animation, the inspector and the quiz. The diagram files come from the `diagram` skill. You write only the content:
 
-- the masthead, the article and the footer, in the markup;
+- the masthead, the article pages and the footer, in the markup;
 - one concept colour line per concept, at the end of the `<style>`;
 - `GLOSS`, `FLOW` and `QUIZ`, in the page data block, whose comments give each format.
 
@@ -68,6 +68,11 @@ The template has three tabs, Article, Diagram and Quiz, routed on the hash (`#ar
 
 ### 4.2 Article (900–1,300 words)
 
+- Split the article into pages, as the template does. Each page is a `<div class="apage" id="p-<name>" data-title="<label>">` inside the Article view, and `pages.js` adds the page row at the top and the pager at the bottom of each page.
+  - The first page holds "In brief" and the concept key, and nothing else.
+  - Each later page holds one heading and its section. Keep each page under about 250 words, and split a longer section under two headings.
+  - Give each page a `data-title` of two to four words, such as "Charging the card". The page row and the pager show it.
+  - Put the "Sources" line on the last page.
 - Open with a short "In brief" paragraph that states the whole mechanism in three or four sentences. Follow the paragraph with the concept key from section 4.5.
 - Follow the order the mechanism runs in. Use headings that name what happens ("The cart builds the order"), not generic labels ("Overview"). Under each heading, show the row of concept pills for that section (section 4.5).
 - Cover the failure paths and the defaults that change behaviour, because those are what readers get wrong.
@@ -105,7 +110,8 @@ Reread every piece of text once against tidy-prose, and look especially at step 
 
 - The build script reports no problems.
 - Every quiz answer matches the article and the diagram. A quiz that contradicts the page is the worst defect this page can have.
-- Each "Revisit:" pointer names a step or section that exists in the scenario it refers to.
+- Each "Revisit:" pointer names a step or section that exists in the scenario it refers to. A section link targets the heading's `s-` id, and the page that holds the heading opens.
+- The article has one page per heading after "In brief", and every page has a `data-title`.
 - The diagram passes the Check section of `~/.claude/skills/diagram/SKILL.md`.
 - Every abbreviation in the Article and Diagram tabs has a glossary entry, and every glossary entry is used.
 - No sentence lists three or more items inline, apart from the exceptions in the tidy-page Lists rules.
@@ -120,7 +126,7 @@ Publish with the Artifact tool. Run a `quickstart` with intent `other`, then pub
 In the chat reply, give these parts:
 
 - the link;
-- one line on what each tab covers;
+- one line on what each tab covers, with the number of article pages;
 - the scenarios the diagram offers;
 - any facts you could not verify or version differences you found;
 - a note that the page is private until the user shares it.

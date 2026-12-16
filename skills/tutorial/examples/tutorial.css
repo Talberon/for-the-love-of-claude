@@ -1,6 +1,6 @@
-/* Tutorial quiz: the score bar, the questions, the graded options and the
-   result. Paste it whole and unchanged after house-style.css and
-   study-page.css. quiz.js builds the markup these rules style. */
+/* Tutorial quiz and article pages: the score bar, the questions, the graded options, the
+   result and the article page row. Paste it whole and unchanged after house-style.css and
+   study-page.css. quiz.js and pages.js build the markup these rules style. */
 
 /* ---- Quiz ---- */
 .qreset {
@@ -38,3 +38,13 @@
 .qexp .verdict.fail { color: var(--fail); }
 .qresult { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-top: 18px; }
 .qresult p { margin: 0; }
+
+/* ---- Article pages: pages.js builds the page row; the pager uses study-page.css ---- */
+nav.apages { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 20px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+nav.apages a {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 4px 12px; border-radius: 999px;
+  border: 1px solid transparent; font-size: 0.88rem; text-decoration: none; color: var(--fg);
+}
+nav.apages a[aria-current="page"] { background: var(--panel); border-color: var(--accent); font-weight: 600; }
+nav.apages a:not([aria-current="page"]):hover { border-color: var(--line); }
+.apage > h2:first-child, .apage > .brief:first-child { margin-top: 0; }

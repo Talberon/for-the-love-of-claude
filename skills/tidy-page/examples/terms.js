@@ -29,6 +29,9 @@ GLOSS.forEach((g, i) => {
   GID[g[0]] = 'gl-' + i;
 });
 const RE = new RegExp(GLOSS.map(g => '(' + g[1] + ')').join('|'), 'g');
+// A term's pattern may hold groups of its own, so map each of RE's groups to its GLOSS entry, or -1 for a group inside a pattern.
+const GROUP = GLOSS.flatMap((g, i) => [i, ...Array(new RegExp(g[1] + '|').exec('').length - 1).fill(-1)]);
+const termOf = m => { let gi = 1; while (m[gi] === undefined || GROUP[gi - 1] < 0) gi++; return GLOSS[GROUP[gi - 1]][0]; };
 
 function makeMark(key, text) {
   const info = G[key];
@@ -61,8 +64,7 @@ function markTerms(root) {
     const s = n.nodeValue; RE.lastIndex = 0;
     let m, last = 0, frag = null;
     while ((m = RE.exec(s))) {
-      let gi = 1; while (m[gi] === undefined) gi++;
-      const key = GLOSS[gi - 1][0];
+      const key = termOf(m);
       frag = frag || document.createDocumentFragment();
       if (m.index > last) frag.appendChild(document.createTextNode(s.slice(last, m.index)));
       frag.appendChild(makeMark(key, m[0]));
@@ -88,7 +90,7 @@ function renderPillRows() {
 function titleSvgLabels(svg) {
   svg.querySelectorAll('text').forEach(t => {
     RE.lastIndex = 0; const keys = [];
-    let m; while ((m = RE.exec(t.textContent))) { let gi = 1; while (m[gi] === undefined) gi++; const k = GLOSS[gi - 1][0]; if (!keys.includes(k)) keys.push(k); }
+    let m; while ((m = RE.exec(t.textContent))) { const k = termOf(m); if (!keys.includes(k)) keys.push(k); }
     if (!keys.length) return;
     const ti = document.createElementNS('http://www.w3.org/2000/svg', 'title'); ti.textContent = keys.map(k => k + ': ' + G[k].def).join('\n'); t.appendChild(ti);
   });

@@ -9,11 +9,16 @@ Claude Code loads skills from `~/.claude/skills/`, and the skills refer to each 
 At the start of a session, and after adding a skill, link every skill that isn't linked yet:
 
 ```sh
+export MSYS=winsymlinks:nativestrict
 for dir in skills/*/; do
   name=$(basename "$dir")
   [ -e ~/.claude/skills/"$name" ] || ln -s "$PWD/skills/$name" ~/.claude/skills/"$name"
 done
 ```
+
+On Windows, run the loop in Git Bash. The `MSYS` setting makes `ln -s` create a real symlink or fail, because Git Bash copies the folder by default. Other systems ignore the setting.
+
+Windows allows symlinks only with Developer Mode on or from an elevated shell. If `ln` fails with "Operation not permitted", ask the user to turn on Developer Mode or approve an elevated shell.
 
 If `~/.claude/skills/<name>` exists but isn't a symlink to this repo, leave it alone and tell the user.
 
